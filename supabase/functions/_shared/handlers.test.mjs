@@ -178,14 +178,121 @@ test('feedback is validated, stored in Supabase and rate limited', async () => {
   assert.equal(bad.status, 400);
   const unknownGame = await call(feedback, 'feedback', '', { method: 'POST', body: { type: 'issue', gameId: 'nope', message: 'x' } });
   assert.equal(unknownGame.status, 400);
-  const ok = await call(feedback, 'feedback', '', { method: 'POST', body: { type: 'issue', gameId: 'alpha', message: 'It crashed', deviceInfo: { deviceType: 'Tablet', evil: 1 } } });
+  const ok = await call(feedback, 'feedback', '', { method: 'POST', body: {
+    type: 'issue', gameId: 'alpha', message: 'It crashed',
+    deviceInfo: {
+      deviceRelated: true, deviceName: '  My Tablet  ', deviceType: 'Tablet',
+      verificationStatus: 'not-verified', evil: 1,
+    },
+  } });
   assert.equal(ok.status, 201);
   assert.equal(db.tables.feedback.length, 1);
-  assert.deepEqual(db.tables.feedback[0].device_info, { deviceType: 'Tablet' });
+  assert.deepEqual(db.tables.feedback[0].device_info, {
+    deviceRelated: true,
+    deviceName: 'My Tablet',
+    deviceType: 'Tablet',
+    verificationStatus: 'not-verified',
+    sources: {
+      deviceRelated: 'user-entered', deviceName: 'user-entered',
+      deviceType: 'user-entered', verificationStatus: 'user-entered',
+    },
+  });
   assert.equal(db.tables.feedback[0].game_id, 'alpha');
   let last;
   for (let index = 0; index < 5; index += 1) last = await call(feedback, 'feedback', '', { method: 'POST', body: { type: 'suggestion', message: 'More' } });
   assert.equal(last.status, 429);
+});
+
+test('device details persist through intake and admin views but remain private from ticket holders', async () => {
+  db = createDb({ games: [game('alpha')] });
+  const submission = {
+    type: 'issue',
+    gameId: 'alpha',
+    message: 'Device fails to connect',
+    deviceInfo: {
+      deviceRelated: true,
+      deviceName: '  Élodie’s iPad 🚀 ',
+      deviceType: 'Tablet',
+      manufacturer: 'Acme & Sons',
+      model: 'Tablet Pro 8',
+      operatingSystem: 'iOS',
+      osVersion: '18.2 (22C152)',
+      firmwareVersion: 'FW-2.0',
+      assetTag: 'WH-04/É',
+      serialNumber: 'SN-42-É',
+      browser: 'Safari',
+      browserVersion: '18.2',
+      octoVersion: '2.7.1',
+      verificationStatus: 'user-confirmed',
+      language: 'en-US',
+      timezone: 'Asia/Bahrain',
+      screenResolution: '1024 × 1366',
+      sources: {
+        deviceName: 'verified',
+        deviceType: 'browser-detected',
+        operatingSystem: 'browser-detected',
+        osVersion: 'browser-detected',
+      },
+    },
+  };
+  const response = await call(feedback, 'feedback', '', { method: 'POST', body: submission });
+  assert.equal(response.status, 201);
+  const created = await response.json();
+  const stored = db.tables.feedback[0].device_info;
+  assert.equal(stored.deviceName, 'Élodie’s iPad 🚀');
+  assert.equal(stored.manufacturer, 'Acme & Sons');
+  assert.equal(stored.model, 'Tablet Pro 8');
+  assert.equal(stored.osVersion, '18.2 (22C152)');
+  assert.equal(stored.firmwareVersion, 'FW-2.0');
+  assert.equal(stored.assetTag, 'WH-04/É');
+  assert.equal(stored.serialNumber, 'SN-42-É');
+  assert.equal(stored.browserVersion, '18.2');
+  assert.equal(stored.octoVersion, '2.7.1');
+  assert.equal(stored.verificationStatus, 'user-confirmed');
+  assert.deepEqual(stored.sources, {
+    deviceRelated: 'user-entered',
+    deviceName: 'user-entered',
+    deviceType: 'browser-detected',
+    manufacturer: 'user-entered',
+    model: 'user-entered',
+    operatingSystem: 'browser-detected',
+    osVersion: 'browser-detected',
+    firmwareVersion: 'user-entered',
+    assetTag: 'user-entered',
+    serialNumber: 'user-entered',
+    verificationStatus: 'user-entered',
+    browser: 'browser-detected',
+    browserVersion: 'browser-detected',
+    octoVersion: 'browser-detected',
+    language: 'browser-detected',
+    timezone: 'browser-detected',
+    screenResolution: 'browser-detected',
+  });
+
+  const { body: { token } } = await signIn();
+  const adminList = await (await call(admin, 'admin', '/feedback', { token })).json();
+  assert.deepEqual(adminList[0].deviceInfo, stored);
+
+  const publicTicket = await (await call(feedback, 'feedback', `/tickets/${created.ticketId}`, {
+    headers: { 'x-ticket-access-token': created.accessToken },
+  })).json();
+  assert.equal(Object.hasOwn(publicTicket, 'deviceInfo'), false);
+  assert.equal(JSON.stringify(publicTicket).includes(stored.deviceName), false);
+  assert.equal(JSON.stringify(publicTicket).includes(stored.serialNumber), false);
+});
+
+test('device identity validation requires a name and rejects overlong or control-character values', async () => {
+  db = createDb({ games: [game('alpha')] });
+  const submit = (deviceInfo) => call(feedback, 'feedback', '', {
+    method: 'POST',
+    body: { type: 'issue', gameId: 'alpha', message: 'Device issue', deviceInfo },
+  });
+  assert.equal((await submit({ deviceRelated: true, deviceType: 'Tablet' })).status, 400);
+  assert.equal((await submit({ deviceRelated: true, deviceName: 'Device 04' })).status, 400);
+  assert.equal((await submit({ deviceRelated: true, deviceName: `x${'a'.repeat(100)}` })).status, 400);
+  assert.equal((await submit({ deviceRelated: true, deviceName: 'Scanner\n04' })).status, 400);
+  assert.equal((await submit({ deviceRelated: true, deviceName: 'Device 04', serialNumber: 42 })).status, 400);
+  assert.equal(db.tables.feedback.length, 0);
 });
 
 test('feedback normalization tolerates malformed device metadata and invisible characters', async () => {

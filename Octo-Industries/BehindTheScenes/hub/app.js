@@ -1032,18 +1032,10 @@ function browserDeviceInfo() {
     : operatingSystem === 'Android' ? ua.match(/Android ([\d.]+)/)?.[1]
       : operatingSystem === 'iOS' ? ua.match(/(?:CPU )?OS ([\d_]+)/)?.[1]?.replaceAll('_', '.')
         : operatingSystem === 'macOS' ? ua.match(/Mac OS X ([\d_]+)/)?.[1]?.replaceAll('_', '.') : '';
-  const deviceName = navigator.userAgentData?.model || (ipad ? 'iPad'
-    : /iPhone/i.test(ua) ? 'iPhone'
-      : /iPod/i.test(ua) ? 'iPod'
-        : operatingSystem === 'Android' ? 'Android device'
-          : operatingSystem === 'macOS' ? 'Mac'
-            : operatingSystem === 'Windows' ? 'Windows PC'
-              : operatingSystem === 'Linux' ? 'Linux device' : 'Unknown device');
   return {
     deviceType,
-    deviceName,
     operatingSystem,
-    operatingSystemVersion: osVersion || '',
+    osVersion: osVersion || '',
     browser,
     browserVersion: browserVersion?.[1] || '',
     screenResolution: Number.isFinite(screen.width) && Number.isFinite(screen.height)
@@ -1051,7 +1043,45 @@ function browserDeviceInfo() {
     language: navigator.languages?.join(', ').slice(0, 100) || navigator.language || '',
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
     octoVersion: document.querySelector('meta[name="octo-version"]')?.content || window.OCTO_BUILD_VERSION || '',
+    sources: {
+      deviceType: 'browser-detected',
+      operatingSystem: 'browser-detected',
+      osVersion: 'browser-detected',
+      browser: 'browser-detected',
+      browserVersion: 'browser-detected',
+      octoVersion: 'browser-detected',
+      screenResolution: 'browser-detected',
+      language: 'browser-detected',
+      timezone: 'browser-detected',
+    },
   };
+}
+
+function feedbackDeviceInfo() {
+  const detected = browserDeviceInfo();
+  const deviceRelated = document.querySelector('#feedback-device-related').checked;
+  const deviceInfo = {
+    deviceRelated,
+    browser: detected.browser,
+    browserVersion: detected.browserVersion,
+    octoVersion: detected.octoVersion,
+    screenResolution: detected.screenResolution,
+    language: detected.language,
+    timezone: detected.timezone,
+    sources: detected.sources,
+  };
+  if (!deviceRelated) return deviceInfo;
+
+  for (const key of [
+    'deviceName', 'deviceType', 'manufacturer', 'model', 'operatingSystem', 'osVersion',
+    'firmwareVersion', 'assetTag', 'serialNumber', 'verificationStatus',
+  ]) {
+    const control = document.querySelector(`[name="${key}"]`);
+    const value = control.value.trim();
+    if (value) deviceInfo[key] = value;
+    deviceInfo.sources[key] = control.dataset.source || 'user-entered';
+  }
+  return deviceInfo;
 }
 
 const ticketStatuses = {
@@ -1133,6 +1163,54 @@ function bindFeedbackForm() {
   const game = document.querySelector('#feedback-game');
   const gameLabel = document.querySelector('#feedback-game-label');
   const status = document.querySelector('#feedback-status');
+  const deviceRelated = document.querySelector('#feedback-device-related');
+  const deviceSection = document.querySelector('#feedback-device-section');
+  const deviceName = document.querySelector('#feedback-device-name');
+  const verificationStatus = document.querySelector('#feedback-device-verification');
+  const detectedDeviceInfo = browserDeviceInfo();
+  const detectedControls = {
+    deviceType: '#feedback-device-type',
+    operatingSystem: '#feedback-device-os',
+    osVersion: '#feedback-device-os-version',
+    browser: '#feedback-device-browser',
+    browserVersion: '#feedback-device-browser-version',
+    octoVersion: '#feedback-device-octo-version',
+  };
+  const setDeviceFieldSources = () => {
+    for (const [key, selector] of Object.entries(detectedControls)) {
+      const control = document.querySelector(selector);
+      control.value = detectedDeviceInfo[key] || '';
+      control.dataset.source = 'browser-detected';
+    }
+    for (const indicator of document.querySelectorAll('[data-device-source-for]')) {
+      const key = indicator.dataset.deviceSourceFor;
+      indicator.textContent = detectedDeviceInfo.sources[key] === 'browser-detected'
+        ? 'Browser-detected' : 'User-entered';
+    }
+  };
+  const resetDeviceSection = () => {
+    deviceRelated.checked = false;
+    deviceSection.hidden = true;
+    deviceName.required = false;
+    verificationStatus.required = false;
+    setDeviceFieldSources();
+  };
+  setDeviceFieldSources();
+  for (const control of document.querySelectorAll('#feedback-device-section [name]')) {
+    if (control.readOnly) continue;
+    const updateSource = () => {
+      control.dataset.source = 'user-entered';
+      const indicator = document.querySelector(`[data-device-source-for="${control.name}"]`);
+      if (indicator) indicator.textContent = 'User-entered';
+    };
+    control.addEventListener('input', updateSource);
+    control.addEventListener('change', updateSource);
+  }
+  deviceRelated.addEventListener('change', () => {
+    deviceSection.hidden = !deviceRelated.checked;
+    deviceName.required = deviceRelated.checked;
+    verificationStatus.required = deviceRelated.checked;
+  });
   for (const entry of games) {
     const option = document.createElement('option');
     option.value = entry.id;
@@ -1206,7 +1284,7 @@ function bindFeedbackForm() {
           type: type.value,
           gameId: game.value,
           message: document.querySelector('#feedback-message').value,
-          deviceInfo: browserDeviceInfo(),
+          deviceInfo: feedbackDeviceInfo(),
         }),
       });
       const result = await response.json().catch(() => null);
@@ -1215,6 +1293,7 @@ function bindFeedbackForm() {
         form.reset();
         game.hidden = true;
         gameLabel.hidden = true;
+        resetDeviceSection();
         status.textContent = 'Thanks — your feedback was sent. Ticket tracking is not available right now.';
         return;
       }
@@ -1227,6 +1306,7 @@ function bindFeedbackForm() {
       form.reset();
       game.hidden = true;
       gameLabel.hidden = true;
+      resetDeviceSection();
       status.textContent = saved
         ? `Thanks — ticket #${result.ticketNumber} was created and saved in My Tickets.`
         : `Ticket #${result.ticketNumber} was created. Save this private access key to keep access: ${result.accessToken}`;

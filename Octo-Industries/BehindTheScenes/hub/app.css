@@ -887,10 +887,24 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .feedback-form { display: grid; gap: 10px; padding: clamp(17px, 4vw, 27px); }
 .feedback-form .gallery-header { margin-bottom: 8px; }
 .feedback-form label { color: #c6d5da; font-size: 11px; font-weight: 700; }
-.feedback-form select, .feedback-form textarea { width: 100%; border: 1px solid var(--line); border-radius: 6px; background: #071019; color: var(--paper); font: inherit; }
-.feedback-form select { min-height: 44px; padding: 0 11px; }
+.feedback-form select, .feedback-form textarea, .feedback-form input:not([type="checkbox"]) { width: 100%; border: 1px solid var(--line); border-radius: 6px; background: #071019; color: var(--paper); font: inherit; }
+.feedback-form select, .feedback-form input:not([type="checkbox"]) { min-height: 44px; padding: 0 11px; }
 .feedback-form textarea { min-height: 128px; padding: 11px; resize: vertical; }
-.feedback-form :is(select, textarea):focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.feedback-form :is(select, textarea, input):focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.feedback-form input[readonly] { color: var(--muted); }
+.feedback-device-toggle { display: flex; align-items: center; gap: 9px; }
+.feedback-device-toggle input { width: 18px; height: 18px; accent-color: var(--cyan); }
+.feedback-device-section { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 7px; }
+.feedback-device-section legend { padding: 0 5px; color: var(--cyan); font-size: 13px; font-weight: 700; }
+.feedback-device-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.feedback-device-grid > label { display: grid; min-width: 0; gap: 5px; }
+.device-source { color: var(--muted); font-size: 9px; font-weight: 500; }
+.feedback-device-note { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.feedback-device-help { grid-column: 1 / -1; color: var(--muted); font-size: 11px; }
+.feedback-device-help summary { color: var(--cyan); cursor: pointer; }
+.feedback-device-help ul { display: grid; gap: 5px; margin: 8px 0 0; padding-left: 18px; line-height: 1.5; }
+.feedback-device-help strong { color: var(--paper); }
+@media (max-width: 480px) { .feedback-device-grid { grid-template-columns: minmax(0, 1fr); } }
 .feedback-privacy, .feedback-status { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
 .feedback-status { color: var(--cyan); }
 .ticket-portal { margin-top: 30px; padding-top: 22px; border-top: 1px solid rgba(191, 221, 232, .14); }

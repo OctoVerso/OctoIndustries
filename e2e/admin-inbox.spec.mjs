@@ -7,7 +7,20 @@ test('admin inquiry filters, analytics, management, and conversation stay in syn
   const entries = [
     {
       id: 'a'.repeat(32), ticketNumber: 1001, userAccessEnabled: true, type: 'issue', gameId,
-      message: 'Chrome freezes on the loading screen.', deviceInfo: { deviceType: 'Mobile', browser: 'Chrome', language: 'en-US' },
+      message: 'Chrome freezes on the loading screen.', deviceInfo: {
+        deviceRelated: true, deviceName: 'Warehouse-Scanner-04', deviceType: 'Mobile',
+        manufacturer: 'Acme', model: 'Scanner X', operatingSystem: 'Android', osVersion: '15',
+        firmwareVersion: 'FW-5', assetTag: 'WH-04', serialNumber: 'SN-104',
+        browser: 'Chrome', browserVersion: '132.0', octoVersion: '2.7.1',
+        verificationStatus: 'user-confirmed',
+        sources: {
+          deviceRelated: 'user-entered', deviceName: 'user-entered', deviceType: 'user-entered',
+          manufacturer: 'user-entered', model: 'user-entered', operatingSystem: 'browser-detected',
+          osVersion: 'browser-detected', firmwareVersion: 'user-entered', assetTag: 'user-entered',
+          serialNumber: 'user-entered', browser: 'browser-detected', browserVersion: 'browser-detected',
+          octoVersion: 'browser-detected', verificationStatus: 'user-entered',
+        },
+      },
       status: 'new', priority: 'critical', archived: false, adminNotes: '',
       createdAt: ticketDate(0), updatedAt: ticketDate(0),
     },
@@ -143,6 +156,13 @@ test('admin inquiry filters, analytics, management, and conversation stay in syn
   await expect(card('c'.repeat(32))).toBeVisible();
   await page.locator('#feedback-search').fill('Mobile');
   await expect(card('a'.repeat(32))).toBeVisible();
+  await expect(card('a'.repeat(32)).locator('.feedback-meta')).toContainText('Warehouse-Scanner-04');
+  await expect(card('a'.repeat(32)).locator('.feedback-meta')).toContainText('User-entered');
+  await card('a'.repeat(32)).locator('[data-feedback-details] > summary').click();
+  await expect(card('a'.repeat(32)).locator('.feedback-device-details')).toContainText('Serial number');
+  await expect(card('a'.repeat(32)).locator('.feedback-device-details')).toContainText('SN-104');
+  await expect(card('a'.repeat(32)).locator('.feedback-device-details')).toContainText('Browser-detected');
+  await card('a'.repeat(32)).locator('[data-feedback-details] > summary').click();
   await page.locator('#feedback-search').fill('');
   await page.locator('#feedback-status-filter').selectOption('archived');
   await expect(page.locator('#feedback-result-count')).toHaveText('1 of 4 tickets');
