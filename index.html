@@ -288,9 +288,71 @@
       <select id="feedback-game" name="gameId" hidden>
         <option value="">Not related to a game</option>
       </select>
+      <label class="feedback-device-toggle"><input id="feedback-device-related" type="checkbox"> This inquiry is about a specific device</label>
+      <fieldset class="feedback-device-section" id="feedback-device-section" hidden>
+        <legend>Device details</legend>
+        <p class="feedback-device-note">Device information is shared only with authorized support staff to troubleshoot this inquiry.</p>
+        <div class="feedback-device-grid">
+          <label for="feedback-device-name">Device name <span class="device-source" data-device-source-for="deviceName">User-entered</span>
+            <input id="feedback-device-name" name="deviceName" type="text" maxlength="100" placeholder="Warehouse-Scanner-04" autocomplete="off">
+          </label>
+          <details class="feedback-device-help">
+            <summary>Where do I find this?</summary>
+            <ul>
+              <li><strong>Windows:</strong> Settings → System → About → Device name.</li>
+              <li><strong>iPhone or iPad:</strong> Settings → General → About → Name.</li>
+              <li><strong>Mac:</strong> System Settings → General → About → Name. For its network name, check General → Sharing.</li>
+              <li><strong>Android:</strong> Settings → About phone or tablet → Device name. Menu labels vary by manufacturer.</li>
+            </ul>
+          </details>
+          <label for="feedback-device-type">Device type <span class="device-source" data-device-source-for="deviceType">Browser-detected</span>
+            <select id="feedback-device-type" name="deviceType">
+              <option value="">Choose a type</option><option>Desktop</option><option>Mobile</option><option>Tablet</option><option>Scanner</option><option>Console</option><option>Other</option><option>Unknown</option>
+            </select>
+          </label>
+          <label for="feedback-device-manufacturer">Manufacturer <span class="device-source" data-device-source-for="manufacturer">User-entered</span>
+            <input id="feedback-device-manufacturer" name="manufacturer" type="text" maxlength="100">
+          </label>
+          <label for="feedback-device-model">Model <span class="device-source" data-device-source-for="model">User-entered</span>
+            <input id="feedback-device-model" name="model" type="text" maxlength="120">
+          </label>
+          <label for="feedback-device-os">Operating system <span class="device-source" data-device-source-for="operatingSystem">Browser-detected</span>
+            <select id="feedback-device-os" name="operatingSystem">
+              <option value="">Choose an operating system</option><option>Windows</option><option>Android</option><option>iOS</option><option>macOS</option><option>Linux</option><option>ChromeOS</option><option>Other</option><option>Unknown</option>
+            </select>
+          </label>
+          <label for="feedback-device-os-version">OS version/build <span class="device-source" data-device-source-for="osVersion">Browser-detected</span>
+            <input id="feedback-device-os-version" name="osVersion" type="text" maxlength="100">
+          </label>
+          <label for="feedback-device-firmware">Firmware version (optional) <span class="device-source" data-device-source-for="firmwareVersion">User-entered</span>
+            <input id="feedback-device-firmware" name="firmwareVersion" type="text" maxlength="100">
+          </label>
+          <label for="feedback-device-asset">Asset tag (optional) <span class="device-source" data-device-source-for="assetTag">User-entered</span>
+            <input id="feedback-device-asset" name="assetTag" type="text" maxlength="100">
+          </label>
+          <label for="feedback-device-serial">Serial number (optional) <span class="device-source" data-device-source-for="serialNumber">User-entered</span>
+            <input id="feedback-device-serial" name="serialNumber" type="text" maxlength="120">
+          </label>
+          <label for="feedback-device-browser">Browser <span class="device-source" data-device-source-for="browser">Browser-detected</span>
+            <input id="feedback-device-browser" name="browser" type="text" maxlength="60" readonly>
+          </label>
+          <label for="feedback-device-browser-version">Browser version <span class="device-source" data-device-source-for="browserVersion">Browser-detected</span>
+            <input id="feedback-device-browser-version" name="browserVersion" type="text" maxlength="100" readonly>
+          </label>
+          <label for="feedback-device-octo-version">Octo version <span class="device-source" data-device-source-for="octoVersion">Browser-detected</span>
+            <input id="feedback-device-octo-version" name="octoVersion" type="text" maxlength="100" readonly>
+          </label>
+          <label for="feedback-device-verification">Verification status <span class="device-source" data-device-source-for="verificationStatus">User-entered</span>
+            <select id="feedback-device-verification" name="verificationStatus">
+              <option value="" selected disabled>Choose a status</option><option value="not-verified">Not verified</option><option value="user-confirmed">User confirmed</option>
+            </select>
+          </label>
+        </div>
+        <p class="feedback-device-note">The browser cannot read your device’s friendly name, serial number, or asset tag. Never enter a serial number or asset tag unless it is needed for this inquiry.</p>
+      </fieldset>
       <label for="feedback-message">Your message</label>
       <textarea id="feedback-message" name="message" rows="5" maxlength="5000" placeholder="Tell us about your suggestion or issue..." required></textarea>
-      <p class="feedback-privacy">No name, email, account, or phone number is needed. Basic device details help investigate issues; ticket access is saved in this browser.</p>
+      <p class="feedback-privacy">No account or contact details are needed. Browser diagnostics are automatic; device identifiers are sent only when you choose to include device details. Ticket access is saved in this browser.</p>
       <p class="feedback-status" id="feedback-status" role="status" aria-live="polite" hidden></p>
       <div class="feedback-actions"><button class="button button-secondary" id="feedback-cancel" type="button">Cancel</button><button class="button button-primary" id="feedback-submit" type="submit">Send</button></div>
     </form>

@@ -61,6 +61,14 @@ function escapeHtml(value = '') {
   })[character]);
 }
 
+function deviceSourceLabel(source) {
+  return ({
+    'user-entered': 'User-entered',
+    'browser-detected': 'Browser-detected',
+    verified: 'Verified',
+  })[source] || 'Source not recorded';
+}
+
 function appendChatInline(parent, text) {
   const tokenPattern = /(\*\*[^*\n]+\*\*|__[^_\n]+__|\*[^*\n]+\*|_[^_\n]+_|~~[^~\n]+~~|`[^`\n]+`|\[[^\]\n]+\]\(https?:\/\/[^)\s]+\))/g;
   let offset = 0;
@@ -774,9 +782,7 @@ function renderFeedback() {
   const filtered = feedbackEntries.filter((entry) => {
     const searchable = [
       entry.ticketNumber && `#${entry.ticketNumber}`, entry.message, games.get(entry.gameId) || '', entry.type, entry.priority,
-      entry.deviceInfo?.deviceType, entry.deviceInfo?.deviceName, entry.deviceInfo?.operatingSystem,
-      entry.deviceInfo?.operatingSystemVersion, entry.deviceInfo?.browser, entry.deviceInfo?.browserVersion,
-      entry.deviceInfo?.language, entry.deviceInfo?.timezone, entry.deviceInfo?.screenResolution, entry.deviceInfo?.octoVersion,
+      ...Object.entries(entry.deviceInfo || {}).filter(([key]) => key !== 'sources').map(([, value]) => value),
     ].join(' ').toLocaleLowerCase();
     const createdDay = bahrainDateKey(entry.createdAt);
     return (!query || searchable.includes(query))
@@ -824,6 +830,13 @@ function renderFeedback() {
   const container = document.querySelector('#feedback-list');
   container.innerHTML = filtered.length ? filtered.map((entry) => {
     const device = entry.deviceInfo || {};
+    const deviceRow = (label, key, fallback = 'Not provided') => {
+      const value = key === 'deviceRelated'
+        ? device[key] ? 'Yes' : 'No'
+        : device[key] === undefined || device[key] === null || device[key] === '' ? fallback : device[key];
+      const source = device.sources?.[key];
+      return `<div><dt>${escapeHtml(label)}${source ? ` <small class="device-source-label">${escapeHtml(deviceSourceLabel(source))}</small>` : ''}</dt><dd>${escapeHtml(value)}</dd></div>`;
+    };
     const statusLabel = feedbackStatusLabels[entry.status] || entry.status.replaceAll('_', ' ');
     const priorityLabel = feedbackPriorityLabels[entry.priority] || 'Medium';
     const message = escapeHtml(entry.message);
@@ -849,9 +862,9 @@ function renderFeedback() {
       </div>
       <dl class="feedback-meta">
         <div><dt>Game</dt><dd>${escapeHtml(entry.gameId ? games.get(entry.gameId) || 'Unknown game' : 'Not related to a game')}</dd></div>
-        <div><dt>Device</dt><dd>${escapeHtml([device.deviceType, device.deviceName, device.operatingSystem].filter(Boolean).join(' · ') || 'Unknown')}</dd></div>
-        <div><dt>Browser</dt><dd>${escapeHtml([device.browser, device.browserVersion].filter(Boolean).join(' ').trim() || 'Unknown')}</dd></div>
-        <div><dt>Language</dt><dd>${escapeHtml(device.language || 'Unknown')}</dd></div>
+        <div><dt>Device name${device.sources?.deviceName ? ` <small class="device-source-label">${escapeHtml(deviceSourceLabel(device.sources.deviceName))}</small>` : ''}</dt><dd>${escapeHtml(device.deviceName || 'Not provided')}</dd></div>
+        <div><dt>Device type${device.sources?.deviceType ? ` <small class="device-source-label">${escapeHtml(deviceSourceLabel(device.sources.deviceType))}</small>` : ''}</dt><dd>${escapeHtml(device.deviceType || 'Unknown')}</dd></div>
+        <div><dt>Browser${device.sources?.browser ? ` <small class="device-source-label">${escapeHtml(deviceSourceLabel(device.sources.browser))}</small>` : ''}</dt><dd>${escapeHtml([device.browser, device.browserVersion].filter(Boolean).join(' ').trim() || 'Unknown')}</dd></div>
       </dl>
       <div class="feedback-management">
         <label>Status
@@ -885,10 +898,23 @@ function renderFeedback() {
       <details class="feedback-card-disclosure" data-feedback-details="${escapeHtml(entry.id)}"${openedFeedback.has(entry.id) ? ' open' : ''}>
         <summary>Diagnostics and private notes</summary>
         <dl class="feedback-device-details">
-          <div><dt>Operating system</dt><dd>${escapeHtml([device.operatingSystem, device.operatingSystemVersion].filter(Boolean).join(' ') || 'Unknown')}</dd></div>
-          <div><dt>Timezone</dt><dd>${escapeHtml(device.timezone || 'Unknown')}</dd></div>
-          <div><dt>Screen</dt><dd>${escapeHtml(device.screenResolution || 'Unknown')}</dd></div>
-          <div><dt>Build</dt><dd>${escapeHtml(device.octoVersion || 'Unknown')}</dd></div>
+          ${deviceRow('Device-related inquiry', 'deviceRelated', 'No')}
+          ${deviceRow('Device name', 'deviceName')}
+          ${deviceRow('Device type', 'deviceType')}
+          ${deviceRow('Manufacturer', 'manufacturer')}
+          ${deviceRow('Model', 'model')}
+          ${deviceRow('Operating system', 'operatingSystem')}
+          ${deviceRow('OS version/build', 'osVersion', device.operatingSystemVersion || 'Not provided')}
+          ${deviceRow('Firmware version', 'firmwareVersion')}
+          ${deviceRow('Asset tag', 'assetTag')}
+          ${deviceRow('Serial number', 'serialNumber')}
+          ${deviceRow('Browser', 'browser')}
+          ${deviceRow('Browser version', 'browserVersion')}
+          ${deviceRow('Octo version', 'octoVersion')}
+          ${deviceRow('Verification status', 'verificationStatus', 'Not verified')}
+          ${deviceRow('Timezone', 'timezone')}
+          ${deviceRow('Screen resolution', 'screenResolution')}
+          ${deviceRow('Language', 'language')}
         </dl>
         <label for="feedback-note-${escapeHtml(entry.id)}">Private admin notes</label>
         <textarea id="feedback-note-${escapeHtml(entry.id)}" data-feedback-notes="${escapeHtml(entry.id)}" rows="3" maxlength="5000">${escapeHtml(entry.adminNotes || '')}</textarea>

@@ -8,10 +8,25 @@ const legacyStatuses = { seen: 'under_review', working: 'in_progress', important
 
 const maximumMessageLength = 5000;
 const invisibleCharacters = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200f\u2028\u2029\u202a-\u202e\u2060\ufeff]/g;
+const deviceControlCharacters = /[\p{Cc}\u2028\u2029]/u;
 const deviceValues = {
-  deviceType: new Set(['Desktop', 'Mobile', 'Tablet', 'Unknown']),
-  operatingSystem: new Set(['Windows', 'Android', 'iOS', 'macOS', 'Linux', 'Unknown']),
+  deviceType: new Set(['Desktop', 'Mobile', 'Tablet', 'Scanner', 'Console', 'Other', 'Unknown']),
+  operatingSystem: new Set(['Windows', 'Android', 'iOS', 'macOS', 'Linux', 'ChromeOS', 'Other', 'Unknown']),
   browser: new Set(['Edge', 'Opera', 'Samsung Internet', 'Firefox', 'Chrome', 'Safari', 'Unknown']),
+  verificationStatus: new Set(['not-verified', 'user-confirmed']),
+};
+const deviceTextLimits = {
+  deviceName: 100,
+  manufacturer: 100,
+  model: 120,
+  osVersion: 100,
+  firmwareVersion: 100,
+  assetTag: 100,
+  serialNumber: 120,
+  browserVersion: 100,
+  octoVersion: 100,
+  language: 100,
+  timezone: 100,
 };
 
 function sanitizeText(value) {
@@ -37,17 +52,75 @@ export function validateFeedbackSubmission(body, games) {
   if (gameId && !games.some((game) => game.id === gameId && game.status === 'published')) {
     throw Object.assign(new Error('Choose a game from the current public library.'), { status: 400 });
   }
-  const deviceInfo = {};
-  if (body.deviceInfo && typeof body.deviceInfo === 'object' && !Array.isArray(body.deviceInfo)) {
-    for (const [key, values] of Object.entries(deviceValues)) {
-      const value = body.deviceInfo[key];
-      if (typeof value === 'string' && values.has(value)) deviceInfo[key] = value;
-    }
-    const resolution = body.deviceInfo.screenResolution;
-    if (typeof resolution === 'string' && /^\d{1,5} × \d{1,5}$/.test(resolution)) deviceInfo.screenResolution = resolution;
-    const version = body.deviceInfo.octoVersion;
-    if (typeof version === 'string') deviceInfo.octoVersion = version.replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 100);
+  const rawDeviceInfo = body.deviceInfo;
+  if (rawDeviceInfo !== undefined && rawDeviceInfo !== null
+    && (typeof rawDeviceInfo !== 'object' || Array.isArray(rawDeviceInfo))) {
+    throw Object.assign(new Error('Device details must be an object.'), { status: 400 });
   }
+  const input = rawDeviceInfo && typeof rawDeviceInfo === 'object' ? rawDeviceInfo : {};
+  if (input.deviceRelated !== undefined && typeof input.deviceRelated !== 'boolean') {
+    throw Object.assign(new Error('Device-related status must be true or false.'), { status: 400 });
+  }
+  const deviceRelated = input.deviceRelated === true;
+  const deviceInfo = { deviceRelated };
+  // Client input cannot claim verified provenance; only server-controlled sources are stored.
+  const sources = { deviceRelated: 'user-entered' };
+  const addText = (key, source = 'user-entered') => {
+    const value = input[key];
+    if (value === undefined || value === null || value === '') return;
+    if (typeof value !== 'string') {
+      throw Object.assign(new Error(`${key} must be text.`), { status: 400 });
+    }
+    const trimmed = value.trim();
+    if (deviceControlCharacters.test(trimmed)) {
+      throw Object.assign(new Error(`${key} must not contain control characters.`), { status: 400 });
+    }
+    if (trimmed.length > deviceTextLimits[key]) {
+      throw Object.assign(new Error(`${key} must be ${deviceTextLimits[key]} characters or fewer.`), { status: 400 });
+    }
+    if (!trimmed) return;
+    deviceInfo[key] = trimmed;
+    sources[key] = source;
+  };
+  const addChoice = (key, source = 'user-entered') => {
+    const value = input[key];
+    if (value === undefined || value === null || value === '') return;
+    if (typeof value !== 'string' || !deviceValues[key].has(value)) {
+      throw Object.assign(new Error(`${key} must be a supported value.`), { status: 400 });
+    }
+    deviceInfo[key] = value;
+    sources[key] = source;
+  };
+  if (deviceRelated) {
+    addText('deviceName');
+    if (!deviceInfo.deviceName) {
+      throw Object.assign(new Error('Device name is required when this inquiry is about a device.'), { status: 400 });
+    }
+    addChoice('deviceType', input.sources?.deviceType === 'browser-detected' ? 'browser-detected' : 'user-entered');
+    addText('manufacturer');
+    addText('model');
+    addChoice('operatingSystem', input.sources?.operatingSystem === 'browser-detected' ? 'browser-detected' : 'user-entered');
+    addText('osVersion', input.sources?.osVersion === 'browser-detected' ? 'browser-detected' : 'user-entered');
+    addText('firmwareVersion');
+    addText('assetTag');
+    addText('serialNumber');
+    addChoice('verificationStatus');
+    if (!deviceInfo.verificationStatus) {
+      throw Object.assign(new Error('Choose a verification status for the device.'), { status: 400 });
+    }
+    sources.verificationStatus = 'user-entered';
+  }
+  addChoice('browser', 'browser-detected');
+  addText('browserVersion', 'browser-detected');
+  addText('octoVersion', 'browser-detected');
+  addText('language', 'browser-detected');
+  addText('timezone', 'browser-detected');
+  const resolution = input.screenResolution;
+  if (typeof resolution === 'string' && /^\d{1,5} × \d{1,5}$/.test(resolution.trim())) {
+    deviceInfo.screenResolution = resolution.trim();
+    sources.screenResolution = 'browser-detected';
+  }
+  deviceInfo.sources = sources;
   return { type: body.type, gameId, message, deviceInfo };
 }
 

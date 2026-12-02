@@ -106,6 +106,7 @@ h2 { margin-bottom: 0; font-size: 22px; }
 .feedback-meta div { min-width: 0; }
 .feedback-meta dt, .feedback-device-details dt { margin-bottom: 4px; color: var(--muted); font-size: 11px; }
 .feedback-meta dd, .feedback-device-details dd { margin: 0; color: var(--ink); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.device-source-label { display: inline-block; margin-left: 4px; color: var(--cyan); font-size: 9px; font-weight: 500; }
 .feedback-management { display: flex; min-width: 0; flex-wrap: wrap; align-items: end; gap: 10px 14px; }
 .feedback-management > label { display: grid; min-width: min(100%, 185px); gap: 5px; margin: 0; color: var(--muted); font-size: 12px; }
 .feedback-management select { min-height: 42px; padding: 0 10px; font-size: 13px; }
