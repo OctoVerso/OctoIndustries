@@ -130,13 +130,19 @@ test('CORS preflight is answered and unknown origins get no allow header', async
   db = createDb();
   const ok = await call(catalog, 'catalog', '', { method: 'OPTIONS' });
   assert.equal(ok.status, 204);
+  const vercel = await call(catalog, 'catalog', '', {
+    method: 'OPTIONS',
+    headers: { Origin: 'https://octo-industries.vercel.app' },
+  });
+  assert.equal(vercel.headers.get('access-control-allow-origin'), 'https://octo-industries.vercel.app');
   const other = await call(catalog, 'catalog', '', { headers: { Origin: 'https://evil.example' } });
   assert.equal(other.headers.get('access-control-allow-origin'), null);
 });
 
 test('default CORS origins support production and localhost previews', () => {
   for (const origin of [
-    'https://octoverso.github.io', 'http://localhost:8080', 'http://localhost:4173',
+    'https://octoverso.github.io', 'https://octo-industries.vercel.app',
+    'http://localhost:8080', 'http://localhost:4173',
     'http://127.0.0.1:8080', 'http://127.0.0.1:4173',
     'https://9q6gx354p5-8080.app.github.dev',
   ]) {

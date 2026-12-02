@@ -15,6 +15,7 @@ export function corsHeaders(request, env) {
   const origin = request.headers.get('origin');
   const defaultOrigins = [
     'https://octoverso.github.io',
+    'https://octo-industries.vercel.app',
   ];
   const isLocalPreview = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(origin || '');
   const isCodespacesPreview = /^https:\/\/[a-z0-9-]+-\d+\.app\.github\.dev$/.test(origin || '');
