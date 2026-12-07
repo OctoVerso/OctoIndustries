@@ -1,7 +1,7 @@
 # Game acquisition and runtime status
 
-**Date:** 2026-11-23  
-**Registry source:** `Octo-Industries/BehindTheScenes/hub/catalog.js` after the 33-entry catalog sync  
+**Date:** 2026-12-07
+**Registry source:** `Octo-Industries/BehindTheScenes/hub/catalog.js` after the 36-entry catalog sync
 **Evidence rule:** Unknown, untested, or partially inspected behavior remains `unverified`; this report does not turn source URLs or manifest metadata into proof of a local acquisition.
 
 ## Explicit classifications
@@ -10,12 +10,22 @@
 | --- | --- | --- | --- | --- | --- |
 | Plants vs. Zombies 2: Gardendless | `local-payload` | `local` / `not-required` | Level 3, `game-managed` | `partial` | `PvZ2/docs/save-store.js`, `PvZ2/docs/INSTALL.md` |
 | Eaglercraft 26.2 | `local-wrapper` | `unverified` / `unverified` | Unclassified | `not-run` | `Eaglercraft-1-8-8/ARTIFACT-VERIFICATION.md` |
-| Tiny Fishing | `external-only` | `external-required` / `required` | Level 0, `unsupported` | `not-run` | `Tiny-Fishing/index.html` loads a third-party URL |
-| Turball | `external-only` | `external-required` / `required` | Level 0, `unsupported` | `not-run` | `Turball/README.md`, `Turball/index.html` |
+| Tiny Fishing | `external-only` | `external-required` / `required` | Level 0, `unsupported` | `not-run` | No redistribution permission is documented; launch unavailable and gameplay files excluded from public output |
+| Krillion | `external-only` | `external-required` / `required` | Level 0, `unsupported` | `not-run` | `Krillion/game.json`; local launch page explicitly unavailable without redirect |
+| Turball | `external-only` | `external-required` / `required` | Level 0, `unsupported` | `not-run` | Redistribution permission for the local web-build capture is not documented; launch unavailable and payload excluded from public output |
 
 The following manifest entries carry a save-level classification, but do not yet carry hub adapter or test evidence: B-Cubed (3), Dr. Driving (3), Grand Theft Auto III (1), Grand Theft Auto: Vice City (1), and Hill Climb Racing (3). Their save status remains `unverified`.
 
 All other registered games currently emit `unverified` for acquisition, runtime dependency, save, and test fields. They remain visible in the hub because registry presence is not the same as a completed acquisition audit.
+
+## Current runtime reconciliation
+
+- Tiny Fishing's locally stored capture rendered in an earlier guarded Chromium probe, but that proves neither redistribution permission nor save support. No permission is documented, so the current manifest is `external-only`, the local page is unavailable without redirecting, and the publication policy blocks its gameplay files.
+- Krillion remains unplayable because its authorized game package is unavailable. Its local page explains that limitation and does not redirect; a guarded Chromium probe returned HTTP 200 with no external requests.
+- Turball's repository capture includes telemetry integrations and has no documented redistribution permission. Its current launch is unavailable without redirecting, and the publication policy blocks its gameplay assets and telemetry files.
+- B-Cubed's local launch page rendered its menu without external requests. The browser reported an autoplay rejection before user interaction; this does not establish full gameplay or save behavior.
+
+Tiny Fishing, Krillion, and Turball remain Level 0, `unsupported`; local files do not establish authorized acquisition or save support. The historical 2026-11-23 repository audit and 2026-11-27 handover should be read with this reconciliation.
 
 ## Queue and approval workflow
 

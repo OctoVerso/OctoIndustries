@@ -58,8 +58,8 @@ export function createGameProgressService(supabase: SupabaseClient) {
 
       return data.highest_level;
     } catch (error) {
-      console.error("[game-progress] Failed to load level progress; starting at level 1.", error);
-      return 1;
+      console.error("[game-progress] Failed to load level progress.", error);
+      throw error;
     }
   }
 

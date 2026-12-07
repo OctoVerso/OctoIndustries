@@ -97,6 +97,8 @@ Most game directories contain substantial local payloads and local entry files. 
 
 Under the master prompt, Tiny Fishing and Turball must remain classified as external access/dependency cases unless their actual playable payloads are legitimately acquired. They must not be reported as fully local acquisitions.
 
+**Follow-up (2026-12-07):** The 2026-11-23 Tiny Fishing assessment predates a repository-local capture, but no redistribution permission for that capture is documented. A guarded Chromium startup probe showed only that the files could load; it did not establish rights. Tiny Fishing and Turball are now explicitly unavailable, and their gameplay payloads are excluded from local preview and Pages output pending permission and dependency review. Both save classifications remain `unsupported`; see `reports/game-acquisition-status.md`.
+
 ## Testing baseline
 
 - `npm test`: passed.

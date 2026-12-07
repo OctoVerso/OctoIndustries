@@ -1,10 +1,11 @@
 import { pbkdf2Sync, randomBytes, createHmac, createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { spawn, spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { synchronizePreviewMigrations } from './preview-migrations.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const envPath = resolve(root, 'supabase/.env.preview.local');
@@ -16,6 +17,19 @@ const sampleTicketToken = 'octo-preview-ticket-access-v1';
 const sampleTicketHash = createHash('sha256').update(sampleTicketToken).digest('hex');
 const migrationsDir = resolve(root, 'supabase/migrations');
 const baseSchemaPath = resolve(root, 'supabase/preview/base-schema.sql');
+const migrationHistoryTable = 'public.octo_preview_schema_migrations';
+const migrationHistoryReady = '__history_ready__';
+
+const migrationMarkers = new Map([
+  ['20260101000000_edge_function_support.sql', "to_regclass('public.admin_rate_limits') is not null and to_regclass('public.admin_sessions') is not null and to_regprocedure('public.bump_rate_limit(text,integer)') is not null"],
+  ['20260102000000_inquiry_tickets.sql', "to_regclass('public.feedback_conversations') is not null and to_regclass('public.feedback_activity') is not null and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'feedback' and column_name = 'ticket_number')"],
+  ['20261116000000_register_drive_mad.sql', "exists (select 1 from public.games where id = 'drive-mad')"],
+  ['20261123000000_game_acquisition_queue.sql', "to_regclass('public.game_acquisition_queue') is not null"],
+  ['20261123010000_game_registry_classifications.sql', "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'games' and column_name = 'acquisition_status') and exists (select 1 from pg_constraint where conrelid = 'public.games'::regclass and conname = 'games_acquisition_status_check')"],
+  ['20261126000000_catalog_game_versions.sql', "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'games' and column_name = 'version' and is_nullable = 'NO')"],
+  ['20261202000000_feedback_device_info.sql', "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'feedback' and column_name = 'device_info')"],
+  ['20261203000000_user_progress.sql', "to_regclass('public.user_progress') is not null and to_regprocedure('public.update_highest_level(uuid,integer)') is not null and (select count(*) = 2 from pg_policies where schemaname = 'public' and tablename = 'user_progress')"],
+]);
 
 function parseEnv(text) {
   return Object.fromEntries(text.split(/\r?\n/)
@@ -75,8 +89,26 @@ function containerExists(name) {
   return dockerSync(['container', 'inspect', name]).status === 0;
 }
 
-function runPsql(config, sql) {
+function runPsql(sql) {
   return docker(['exec', '-i', databaseContainer, 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'postgres'], { input: sql });
+}
+
+function queryPsql(sql) {
+  return new Promise((resolvePromise, reject) => {
+    const child = spawn('docker', [
+      'exec', '-i', databaseContainer, 'psql', '-X', '-A', '-t',
+      '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'postgres',
+    ], { cwd: root, stdio: ['pipe', 'pipe', 'pipe'] });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.setEncoding('utf8').on('data', (chunk) => { stdout += chunk; });
+    child.stderr.setEncoding('utf8').on('data', (chunk) => { stderr += chunk; });
+    child.once('error', reject);
+    child.once('exit', (code) => code === 0
+      ? resolvePromise(stdout.trim())
+      : reject(new Error(`Preview database query failed: ${stderr.trim() || `psql exited with status ${code ?? 'unknown'}`}`)));
+    child.stdin.end(sql);
+  });
 }
 
 function sqlText(value) {
@@ -250,15 +282,95 @@ async function ensureInfrastructure(config) {
 
   const baseSchema = (await readFile(baseSchemaPath, 'utf8'))
     .replace('__AUTHENTICATOR_PASSWORD__', config.POSTGREST_AUTHENTICATOR_PASSWORD);
-  await runPsql(config, baseSchema);
-  const migrationNames = (await (await import('node:fs/promises')).readdir(migrationsDir))
+  await runPsql(baseSchema);
+  const migrationNames = (await readdir(migrationsDir))
     .filter((name) => name.endsWith('.sql')).sort();
-  for (const migrationName of migrationNames) {
-    const migration = await readFile(resolve(migrationsDir, migrationName), 'utf8');
-    await runPsql(config, migration);
+  const appliedNow = await synchronizePreviewMigrations({
+    migrationNames,
+    readHistory: async () => {
+      const exists = await queryPsql(`select to_regclass('${migrationHistoryTable}') is not null;`);
+      if (exists !== 't') return null;
+      const rows = await queryPsql(`select version from ${migrationHistoryTable} order by version;`);
+      const applied = new Set(rows ? rows.split(/\r?\n/) : []);
+      if (!applied.delete(migrationHistoryReady)) return null;
+      return applied;
+    },
+    createHistory: async () => runPsql(`
+      create table if not exists ${migrationHistoryTable} (
+        version text primary key,
+        applied_at timestamptz not null default now()
+      );
+    `),
+    findLegacyApplied: async () => {
+      const legacyState = await queryPsql(`
+        select (
+          to_regclass('public.admin_rate_limits') is not null
+          or to_regclass('public.feedback_conversations') is not null
+          or to_regclass('public.game_acquisition_queue') is not null
+          or to_regclass('public.user_progress') is not null
+          or exists (
+            select 1 from information_schema.columns
+            where table_schema = 'public' and table_name = 'games'
+              and column_name = 'acquisition_status'
+          )
+        );
+      `);
+      if (legacyState !== 't') return [];
+
+      const progressState = await queryPsql(`
+        select (
+          to_regclass('public.user_progress') is not null
+          or to_regprocedure('public.update_highest_level(uuid,integer)') is not null
+          or exists (
+            select 1 from pg_policies
+            where schemaname = 'public' and tablename = 'user_progress'
+          )
+        )::text || '|' || (${migrationMarkers.get('20261203000000_user_progress.sql')})::text;
+      `);
+      const [progressPresent, progressComplete] = progressState.split('|');
+      if (progressPresent === 'true' && progressComplete !== 'true') {
+        throw new Error('The local progress migration is partially applied. Its existing schema and data were preserved; inspect and reconcile the local database before restarting the preview.');
+      }
+
+      const checks = [...migrationMarkers]
+        .filter(([name]) => migrationNames.includes(name))
+        .map(([name, marker]) => `select ${sqlText(name)} || '=' || (${marker})::text`)
+        .join(' union all ');
+      if (!checks) return [];
+      const states = await queryPsql(`${checks} order by 1;`);
+      return states.split(/\r?\n/)
+        .filter((line) => line.endsWith('=true'))
+        .map((line) => line.slice(0, -5));
+    },
+    markApplied: async (migrationName) => runPsql(`
+      insert into ${migrationHistoryTable} (version)
+      values (${sqlText(migrationName)})
+      on conflict (version) do nothing;
+    `),
+    finalizeHistory: async () => runPsql(`
+      insert into ${migrationHistoryTable} (version)
+      values (${sqlText(migrationHistoryReady)})
+      on conflict (version) do nothing;
+    `),
+    applyMigration: async (migrationName) => {
+      const migration = await readFile(resolve(migrationsDir, migrationName), 'utf8');
+      await runPsql(`
+        begin;
+        ${migration}
+        insert into ${migrationHistoryTable} (version)
+        values (${sqlText(migrationName)})
+        on conflict (version) do nothing;
+        commit;
+      `);
+    },
+  });
+  if (appliedNow.length) {
+    console.log(`Applied ${appliedNow.length} pending local migration${appliedNow.length === 1 ? '' : 's'}.`);
+  } else {
+    console.log('Local migration history is current; no migrations were replayed.');
   }
-  await runPsql(config, await loadCatalogSql());
-  await runPsql(config, sampleDataSql());
+  await runPsql(await loadCatalogSql());
+  await runPsql(sampleDataSql());
 
   if (!containerExists(postgrestContainer)) {
     await docker([

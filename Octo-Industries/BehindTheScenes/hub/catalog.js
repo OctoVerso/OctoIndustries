@@ -992,29 +992,29 @@ window.OCTO_GAMES = Object.freeze([
     "id": "tiny-fishing",
     "addedAt": "2026-10-06T12:00:00.000Z",
     "title": "Tiny Fishing",
-    "description": "Cast your line, catch fish, and upgrade your gear. The game and required assets are hosted locally.",
+    "description": "Not playable yet: an authorized game package is not available for local publication.",
     "category": "Arcade",
     "tags": [
       "fishing",
       "casual",
       "idle"
     ],
-    "acquisitionStatus": "local-payload",
-    "runtimeStatus": "local",
-    "networkDependency": "not-required",
+    "acquisitionStatus": "external-only",
+    "runtimeStatus": "external-required",
+    "networkDependency": "required",
     "saveLevel": 0,
     "saveStatus": "unsupported",
-    "testStatus": "partial",
+    "testStatus": "not-run",
     "acquisitionEvidence": [
-      "Local HTML5 game payload captured from the Tiny Fishing game page supplied by the user.",
-      "Poki SDK, ads, and GameAnalytics telemetry are replaced with local no-network compatibility code."
+      "Redistribution authorization for the locally stored game package is not documented.",
+      "The launch page remains unavailable without redirecting; gameplay files are excluded from public output pending rights confirmation."
     ],
     "sourceUrl": "https://poki.com/en/g/tiny-fishing",
     "launch": "/Octo-Industries/Tiny-Fishing/index.html",
-    "thumbnail": "/Octo-Industries/Tiny-Fishing/hub-banner.svg?v=1b4d0c697e26b6d8",
+    "thumbnail": "/Octo-Industries/Tiny-Fishing/hub-banner.svg?v=b407e1eb4cb4debb",
     "version": "1.0.0",
     "sourceFile": "Octo-Industries/Tiny-Fishing/game.json",
-    "banner": "/Octo-Industries/Tiny-Fishing/hub-banner.svg?v=1b4d0c697e26b6d8",
+    "banner": "/Octo-Industries/Tiny-Fishing/hub-banner.svg?v=b407e1eb4cb4debb",
     "screenshots": [],
     "featured": false
   },
@@ -1048,7 +1048,7 @@ window.OCTO_GAMES = Object.freeze([
   {
     "id": "turball",
     "title": "Turball",
-    "description": "Drive, boost, and score in a 3D car-soccer arena with bot matches and free play.",
+    "description": "Not playable yet: an authorized game package is not available for local publication.",
     "version": "8016d11bcb58-44956691996-1",
     "addedAt": "2026-10-21T10:34:00.000Z",
     "category": "Sports",
@@ -1060,21 +1060,22 @@ window.OCTO_GAMES = Object.freeze([
       "casual"
     ],
     "launch": "/Octo-Industries/Turball/index.html",
-    "thumbnail": "/Octo-Industries/Turball/hub-banner.svg?v=94c9690193a82022",
+    "thumbnail": "/Octo-Industries/Turball/hub-banner.svg?v=1f2758519318a0a3",
     "featured": false,
     "offlineReady": false,
-    "acquisitionStatus": "local-payload",
-    "runtimeStatus": "local",
+    "acquisitionStatus": "external-only",
+    "runtimeStatus": "external-required",
     "networkDependency": "required",
     "saveLevel": 0,
     "saveStatus": "unsupported",
     "testStatus": "not-run",
     "acquisitionEvidence": [
-      "Gameplay frontend and assets are served from this repository; api.turball.io is used as the game's backend."
+      "The repository contains a capture of the official web build, but redistribution authorization is not documented.",
+      "The launch page remains unavailable without redirecting; gameplay files and telemetry integrations are excluded from public output pending rights and dependency review."
     ],
     "sourceUrl": "https://turball.io/casual",
     "sourceFile": "Octo-Industries/Turball/game.json",
-    "banner": "/Octo-Industries/Turball/hub-banner.svg?v=94c9690193a82022",
+    "banner": "/Octo-Industries/Turball/hub-banner.svg?v=1f2758519318a0a3",
     "screenshots": []
   },
   {

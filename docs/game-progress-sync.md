@@ -13,7 +13,7 @@ const { saveLevelProgress, loadGameProgress } =
   createGameProgressService(existingSupabaseClient);
 ```
 
-`saveLevelProgress(levelCompleted)` returns the final stored level, or `null` when nobody is signed in. Connect the following handlers to the game's real level setter, completion callback, and sign-in success callback:
+`saveLevelProgress(levelCompleted)` returns the final stored level, or `null` when nobody is signed in. `loadGameProgress()` returns level 1 when no user is signed in or no cloud row exists; it throws if the cloud request fails, so a network or authorization error cannot be mistaken for a new level-1 save. Connect the following handlers to the game's real level setter, completion callback, and sign-in success callback:
 
 ```ts
 type SetGameLevel = (level: number) => void;

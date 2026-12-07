@@ -1,23 +1,26 @@
 {
   "id": "turball",
   "title": "Turball",
-  "description": "Drive, boost, and score in a 3D car-soccer arena with bot matches and free play.",
+  "description": "Not playable yet: an authorized game package is not available for local publication.",
   "version": "8016d11bcb58-44956691996-1",
   "addedAt": "2026-10-21T10:34:00.000Z",
   "category": "Sports",
   "tags": ["car soccer", "racing", "sports", "3d", "casual"],
   "launch": "index.html",
-  "thumbnail": "hub/banner-source.webp",
-  "bannerSource": "hub/banner-source.webp",
-  "bannerFit": "cover",
+  "thumbnail": "../branding/fallback-banner.svg",
+  "bannerSource": "../branding/fallback-banner.svg",
+  "bannerFit": "contain",
   "featured": false,
   "offlineReady": false,
-  "acquisitionStatus": "local-payload",
-  "runtimeStatus": "local",
+  "acquisitionStatus": "external-only",
+  "runtimeStatus": "external-required",
   "networkDependency": "required",
   "saveLevel": 0,
   "saveStatus": "unsupported",
   "testStatus": "not-run",
-  "acquisitionEvidence": ["Gameplay frontend and assets are served from this repository; api.turball.io is used as the game's backend."],
+  "acquisitionEvidence": [
+    "The repository contains a capture of the official web build, but redistribution authorization is not documented.",
+    "The launch page remains unavailable without redirecting; gameplay files and telemetry integrations are excluded from public output pending rights and dependency review."
+  ],
   "sourceUrl": "https://turball.io/casual"
 }

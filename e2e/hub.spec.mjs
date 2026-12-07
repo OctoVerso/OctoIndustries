@@ -33,6 +33,32 @@ test('homepage loads with catalog content and no loading placeholders', async ({
   expect(failedRequests).toEqual([]);
 });
 
+test('external-only games are labeled unavailable and never load external game pages', async ({ page }) => {
+  const unavailableGames = generatedCatalog.filter((game) => ['tiny-fishing', 'krillion', 'turball'].includes(game.id));
+  const externalRequests = [];
+  expect(unavailableGames).toHaveLength(3);
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (!['127.0.0.1', 'localhost'].includes(url.hostname) && !['data:', 'blob:'].includes(url.protocol)) {
+      externalRequests.push(url.href);
+    }
+  });
+  await page.route('**/functions/v1/catalog', (route) => route.fulfill({ json: unavailableGames }));
+  await page.route('**/functions/v1/roadmap', (route) => route.fulfill({ json: [] }));
+
+  for (const game of unavailableGames) {
+    await page.goto('/#games');
+    const card = page.locator(`#game-grid .game-card[data-game-id="${game.id}"]`);
+    await expect(card.locator('.art-live')).toContainText('UNAVAILABLE');
+    await expect(card.locator('.play-link')).toHaveText(/INFO/);
+    await expect(card.locator('[data-launch-id]')).toHaveCount(0);
+    await card.locator('.play-link').click();
+    await expect(page.locator('body')).toContainText(/GAME UNAVAILABLE|not playable yet/i);
+    await expect(page.locator('iframe')).toHaveCount(0);
+  }
+  expect(externalRequests).toEqual([]);
+});
+
 test('public hub only renders games returned by the published catalog', async ({ page }) => {
   const publishedGames = generatedCatalog.slice(0, 2);
   await page.route('**/functions/v1/catalog', (route) => route.fulfill({ json: publishedGames }));

@@ -244,8 +244,8 @@ test('device details persist through intake and admin views but remain private f
   assert.equal(stored.model, 'Tablet Pro 8');
   assert.equal(stored.osVersion, '18.2 (22C152)');
   assert.equal(stored.firmwareVersion, 'FW-2.0');
-  assert.equal(stored.assetTag, 'WH-04/É');
-  assert.equal(stored.serialNumber, 'SN-42-É');
+  assert.equal(Object.hasOwn(stored, 'assetTag'), false);
+  assert.equal(Object.hasOwn(stored, 'serialNumber'), false);
   assert.equal(stored.browserVersion, '18.2');
   assert.equal(stored.octoVersion, '2.7.1');
   assert.equal(stored.verificationStatus, 'user-confirmed');
@@ -258,8 +258,6 @@ test('device details persist through intake and admin views but remain private f
     operatingSystem: 'browser-detected',
     osVersion: 'browser-detected',
     firmwareVersion: 'user-entered',
-    assetTag: 'user-entered',
-    serialNumber: 'user-entered',
     verificationStatus: 'user-entered',
     browser: 'browser-detected',
     browserVersion: 'browser-detected',
@@ -278,7 +276,7 @@ test('device details persist through intake and admin views but remain private f
   })).json();
   assert.equal(Object.hasOwn(publicTicket, 'deviceInfo'), false);
   assert.equal(JSON.stringify(publicTicket).includes(stored.deviceName), false);
-  assert.equal(JSON.stringify(publicTicket).includes(stored.serialNumber), false);
+  assert.equal(JSON.stringify(publicTicket).includes('SN-42-É'), false);
 });
 
 test('device identity validation requires a name and rejects overlong or control-character values', async () => {

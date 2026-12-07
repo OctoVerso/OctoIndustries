@@ -39,7 +39,8 @@ test('device inquiry requires a user-entered name and submits private details wi
   await page.locator('#feedback-device-type').selectOption('Tablet');
   await page.locator('#feedback-device-manufacturer').fill('Acme & Sons');
   await page.locator('#feedback-device-model').fill('Field Tablet 3');
-  await page.locator('#feedback-device-asset').fill('UNIT-04');
+  await expect(page.locator('#feedback-device-asset')).toHaveCount(0);
+  await expect(page.locator('#feedback-device-serial')).toHaveCount(0);
   await deviceName.fill('Warehouse-Scanner-04');
   const verificationStatus = page.locator('#feedback-device-verification');
   await page.locator('#feedback-submit').click();
@@ -54,7 +55,8 @@ test('device inquiry requires a user-entered name and submits private details wi
   expect(submitted.deviceInfo.deviceType).toBe('Tablet');
   expect(submitted.deviceInfo.manufacturer).toBe('Acme & Sons');
   expect(submitted.deviceInfo.model).toBe('Field Tablet 3');
-  expect(submitted.deviceInfo.assetTag).toBe('UNIT-04');
+  expect(Object.hasOwn(submitted.deviceInfo, 'assetTag')).toBe(false);
+  expect(Object.hasOwn(submitted.deviceInfo, 'serialNumber')).toBe(false);
   expect(submitted.deviceInfo.sources.deviceName).toBe('user-entered');
   expect(submitted.deviceInfo.sources.deviceType).toBe('user-entered');
   expect(submitted.deviceInfo.sources.browserVersion).toBe('browser-detected');

@@ -327,12 +327,6 @@
           <label for="feedback-device-firmware">Firmware version (optional) <span class="device-source" data-device-source-for="firmwareVersion">User-entered</span>
             <input id="feedback-device-firmware" name="firmwareVersion" type="text" maxlength="100">
           </label>
-          <label for="feedback-device-asset">Asset tag (optional) <span class="device-source" data-device-source-for="assetTag">User-entered</span>
-            <input id="feedback-device-asset" name="assetTag" type="text" maxlength="100">
-          </label>
-          <label for="feedback-device-serial">Serial number (optional) <span class="device-source" data-device-source-for="serialNumber">User-entered</span>
-            <input id="feedback-device-serial" name="serialNumber" type="text" maxlength="120">
-          </label>
           <label for="feedback-device-browser">Browser <span class="device-source" data-device-source-for="browser">Browser-detected</span>
             <input id="feedback-device-browser" name="browser" type="text" maxlength="60" readonly>
           </label>
@@ -348,11 +342,11 @@
             </select>
           </label>
         </div>
-        <p class="feedback-device-note">The browser cannot read your device’s friendly name, serial number, or asset tag. Never enter a serial number or asset tag unless it is needed for this inquiry.</p>
+        <p class="feedback-device-note">The browser cannot read your device’s friendly name. Serial numbers and asset tags are not collected.</p>
       </fieldset>
       <label for="feedback-message">Your message</label>
       <textarea id="feedback-message" name="message" rows="5" maxlength="5000" placeholder="Tell us about your suggestion or issue..." required></textarea>
-      <p class="feedback-privacy">No account or contact details are needed. Browser diagnostics are automatic; device identifiers are sent only when you choose to include device details. Ticket access is saved in this browser.</p>
+      <p class="feedback-privacy">No account or contact details are needed. Browser diagnostics are automatic; optional device details are shared only with authorized support staff. Ticket access is saved in this browser.</p>
       <p class="feedback-status" id="feedback-status" role="status" aria-live="polite" hidden></p>
       <div class="feedback-actions"><button class="button button-secondary" id="feedback-cancel" type="button">Cancel</button><button class="button button-primary" id="feedback-submit" type="submit">Send</button></div>
     </form>

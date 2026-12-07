@@ -103,6 +103,7 @@ function categories() {
 }
 
 function gameCard(game, index, localPlayCount = null) {
+  const launch = gameLaunchState(game);
   const tags = [game.category, ...(game.tags || [])].filter((tag, position, list) => list.indexOf(tag) === position).slice(0, 2);
   const hasThumbnail = Boolean(game.thumbnail);
   const galleryControl = Array.isArray(game.screenshots) && game.screenshots.length
@@ -111,16 +112,27 @@ function gameCard(game, index, localPlayCount = null) {
   const detailRoute = `/games/${encodeURIComponent(game.id)}`;
   return `
     <article class="game-card" style="animation-delay:${Math.min(index * 45, 225)}ms" data-game-id="${escapeHtml(game.id)}">
-      <a class="game-art" data-category="${escapeHtml(game.category)}" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}" aria-label="Play ${escapeHtml(game.title)}">
+      <a class="game-art" data-category="${escapeHtml(game.category)}" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}">
         ${hasThumbnail ? imageMarkup(game, 'game-image') : `<span class="art-index" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>`}
         ${localPlayCount !== null ? `<span class="trend-indicator">${localPlayCount} local plays</span>` : ''}
-        <span class="art-live"><i></i> READY TO PLAY</span><span class="art-category">${escapeHtml(game.category.toUpperCase())}</span>
+        <span class="art-live"><i></i> ${launch.status}</span><span class="art-category">${escapeHtml(game.category.toUpperCase())}</span>
       </a>
       <div class="game-card-copy">
         <div><div class="game-heading-line"><h3><a class="game-title-link" href="#${escapeHtml(detailRoute)}" data-route="${escapeHtml(detailRoute)}" aria-label="Details for ${escapeHtml(game.title)}">${escapeHtml(game.title)}</a></h3><span class="category-label">${escapeHtml(game.category.toUpperCase())}</span></div><p class="game-description">${escapeHtml(game.description)}</p></div>
-        <div class="game-card-foot"><div class="game-tags">${tags.map((tag) => `<span class="game-tag">#${escapeHtml(tag.toLowerCase())}</span>`).join('')}</div><div class="game-card-actions">${galleryControl}<a class="play-link" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}"><span aria-hidden="true">▶</span> PLAY</a></div></div>
+        <div class="game-card-foot"><div class="game-tags">${tags.map((tag) => `<span class="game-tag">#${escapeHtml(tag.toLowerCase())}</span>`).join('')}</div><div class="game-card-actions">${galleryControl}<a class="play-link" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}"><span aria-hidden="true">${launch.unavailable ? 'i' : '▶'}</span> ${launch.action}</a></div></div>
       </div>
     </article>`;
+}
+
+function gameLaunchState(game) {
+  const unavailable = game.acquisitionStatus === 'external-only';
+  return {
+    unavailable,
+    trackingAttribute: unavailable ? '' : `data-launch-id="${escapeHtml(game.id)}"`,
+    ariaLabel: `${unavailable ? 'View availability for' : 'Play'} ${escapeHtml(game.title)}`,
+    status: unavailable ? 'UNAVAILABLE' : 'READY TO PLAY',
+    action: unavailable ? 'INFO' : 'PLAY',
+  };
 }
 
 function checkRenderedCollection(expectedGames, container, label = 'collection') {
@@ -354,18 +366,20 @@ function renderTrendingPage() {
   const list = document.querySelector('#trending-page-grid');
   if (!list) return;
   const items = rankTrendingGames(games, readPlayCounts(), 6);
-  list.innerHTML = items.length ? items.map((game) => `
-    <article class="game-card">
-      <a class="game-art" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}" aria-label="Play ${escapeHtml(game.title)}">
+  list.innerHTML = items.length ? items.map((game) => {
+    const launch = gameLaunchState(game);
+    return `<article class="game-card">
+      <a class="game-art" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}">
         ${game.thumbnail ? imageMarkup(game, 'game-image') : `<span class="art-index">${escapeHtml(game.title.slice(0, 1).toUpperCase())}</span>`}
-        <span class="art-live"><i></i> POPULAR</span>
+        <span class="art-live"><i></i> ${launch.unavailable ? 'UNAVAILABLE' : 'POPULAR'}</span>
         <span class="art-category">${escapeHtml(game.category.toUpperCase())}</span>
       </a>
       <div class="game-card-copy">
         <div><div class="game-heading-line"><h3>${escapeHtml(game.title)}</h3><span class="category-label">${escapeHtml(game.category.toUpperCase())}</span></div><p class="game-description">${escapeHtml(game.description)}</p></div>
-        <div class="game-card-foot"><div class="game-tags"></div><a class="play-link" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}"><span aria-hidden="true">▶</span> PLAY</a></div>
+        <div class="game-card-foot"><div class="game-tags"></div><a class="play-link" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}"><span aria-hidden="true">${launch.unavailable ? 'i' : '▶'}</span> ${launch.action}</a></div>
       </div>
-    </article>`).join('') : '<p class="empty-mini-state" role="status">No games have recorded plays yet. Trending will appear after games are played.</p>';
+    </article>`;
+  }).join('') : '<p class="empty-mini-state" role="status">No games have recorded plays yet. Trending will appear after games are played.</p>';
 }
 
 function renderRecentlyAddedPage() {
@@ -374,18 +388,20 @@ function renderRecentlyAddedPage() {
   const items = games.filter((game) => gameAddedDate(game) > 0)
     .sort((first, second) => gameAddedDate(second) - gameAddedDate(first))
     .slice(0, 8);
-  list.innerHTML = items.length ? items.map((game) => `
-    <article class="game-card">
-      <a class="game-art" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}" aria-label="Play ${escapeHtml(game.title)}">
+  list.innerHTML = items.length ? items.map((game) => {
+    const launch = gameLaunchState(game);
+    return `<article class="game-card">
+      <a class="game-art" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}">
         ${game.thumbnail ? imageMarkup(game, 'game-image') : `<span class="art-index">${escapeHtml(game.title.slice(0, 1).toUpperCase())}</span>`}
-        <span class="art-live"><i></i> NEW</span>
+        <span class="art-live"><i></i> ${launch.unavailable ? 'UNAVAILABLE' : 'NEW'}</span>
         <span class="art-category">${escapeHtml(game.category.toUpperCase())}</span>
       </a>
       <div class="game-card-copy">
         <div><div class="game-heading-line"><h3>${escapeHtml(game.title)}</h3><span class="category-label">${escapeHtml(game.category.toUpperCase())}</span></div><p class="game-description">${escapeHtml(game.description)}</p></div>
-        <div class="game-card-foot"><div class="game-tags"><span class="game-tag">Added ${escapeHtml(new Date(gameAddedDate(game)).toLocaleDateString())}</span></div><a class="play-link" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}"><span aria-hidden="true">▶</span> PLAY</a></div>
+        <div class="game-card-foot"><div class="game-tags"><span class="game-tag">Added ${escapeHtml(new Date(gameAddedDate(game)).toLocaleDateString())}</span></div><a class="play-link" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}"><span aria-hidden="true">${launch.unavailable ? 'i' : '▶'}</span> ${launch.action}</a></div>
       </div>
-    </article>`).join('') : '<p class="empty-mini-state">No recently added games are available yet.</p>';
+    </article>`;
+  }).join('') : '<p class="empty-mini-state">No recently added games are available yet.</p>';
 }
 
 function renderRecent() {
@@ -397,12 +413,14 @@ function renderRecent() {
       <p class="empty-mini-state">No recently played games yet.</p>
       <button class="mini-action" type="button" data-route="/games">Browse Games</button>`;
   } else {
-    continueList.innerHTML = recent.map((game) => `
-      <a class="mini-game-item" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}">
+    continueList.innerHTML = recent.map((game) => {
+      const launch = gameLaunchState(game);
+      return `<a class="mini-game-item" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}">
         <span class="mini-thumb">${game.thumbnail ? imageMarkup(game, 'recent-image') : escapeHtml(game.title.slice(0, 1))}</span>
         <span class="mini-copy"><strong>${escapeHtml(game.title)}</strong><small>${escapeHtml(game.category)}</small></span>
-        <span class="mini-go" aria-hidden="true">↗</span>
-      </a>`).join('');
+        <span class="mini-go" aria-hidden="true">${launch.unavailable ? 'INFO' : '↗'}</span>
+      </a>`;
+    }).join('');
   }
 
 }
@@ -452,7 +470,8 @@ async function renderGameDetail(gameId, { focusHeading = false } = {}) {
   if (token !== detailRenderToken) return;
   const adapter = hubPersistence.getAdapter(game.id);
   const validSave = save?.integrity === 'valid';
-  const canContinue = validSave && Boolean(adapter?.restore);
+  const launch = gameLaunchState(game);
+  const canContinue = !launch.unavailable && validSave && Boolean(adapter?.restore);
   const favorite = hubPersistence.isFavorite(game.id);
   const screenshots = Array.isArray(game.screenshots) ? game.screenshots : [];
   const screenshotMarkup = screenshots.length
@@ -471,7 +490,7 @@ async function renderGameDetail(gameId, { focusHeading = false } = {}) {
         <h1 id="game-detail-heading">${escapeHtml(game.title)}</h1>
         <p class="game-detail-description">${escapeHtml(game.description)}</p>
         <div class="detail-actions">
-          <a class="button button-primary" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}"><span aria-hidden="true">▶</span> Play</a>
+          <a class="button button-primary" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}"><span aria-hidden="true">${launch.unavailable ? 'i' : '▶'}</span> ${launch.unavailable ? 'Availability' : 'Play'}</a>
           ${canContinue ? `<a class="button button-secondary" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}" data-continue-id="${escapeHtml(game.id)}">Continue</a>` : ''}
           <button class="button button-secondary favorite-detail-button${favorite ? ' is-favorite' : ''}" type="button" data-favorite-id="${escapeHtml(game.id)}" aria-pressed="${favorite}">${favorite ? '★ Favorited' : '☆ Favorite'}</button>
         </div>
@@ -487,10 +506,11 @@ async function renderGameDetail(gameId, { focusHeading = false } = {}) {
 }
 
 function gamePreviewRow(game, detail) {
-  return `<a class="home-game-row" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}" aria-label="Play ${escapeHtml(game.title)}">
+  const launch = gameLaunchState(game);
+  return `<a class="home-game-row" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}">
     <span class="home-game-thumb">${game.thumbnail ? imageMarkup(game, 'recent-image') : escapeHtml(game.title.slice(0, 1))}</span>
     <span class="home-game-copy"><b>${escapeHtml(game.title)}</b><span>${escapeHtml(detail)}</span></span>
-    <span class="home-game-action" aria-hidden="true">PLAY</span>
+    <span class="home-game-action" aria-hidden="true">${launch.action}</span>
   </a>`;
 }
 
@@ -507,16 +527,17 @@ function renderTrending() {
 
   if (trendingList) {
     trendingList.innerHTML = list.length
-      ? list.map((game) => `
-          <div class="trending-item">
+      ? list.map((game) => {
+          const launch = gameLaunchState(game);
+          return `<div class="trending-item">
             <span class="trending-thumb">${game.thumbnail ? imageMarkup(game, 'mini-trending-image') : escapeHtml(game.title.slice(0, 1))}</span>
             <div class="trending-copy">
               <strong>${escapeHtml(game.title)}</strong>
               <small>${escapeHtml(game.category)}</small>
             </div>
-            <a class="trending-play" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}">Play</a>
-          </div>
-        `).join('')
+            <a class="trending-play" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}">${launch.action}</a>
+          </div>`;
+        }).join('')
       : '<p class="empty-mini-state">No trending games right now.</p>';
   }
 }
@@ -534,12 +555,14 @@ function renderRecentlyAdded() {
     .sort((first, second) => gameAddedDate(second) - gameAddedDate(first))
     .slice(0, 3);
   if (!recentlyAddedList) return;
-  recentlyAddedList.innerHTML = recentGames.length ? recentGames.map((game) => `
-    <a class="recent-item" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}">
+  recentlyAddedList.innerHTML = recentGames.length ? recentGames.map((game) => {
+    const launch = gameLaunchState(game);
+    return `<a class="recent-item" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}">
       <span class="recent-thumb">${game.thumbnail ? imageMarkup(game, 'recent-image') : escapeHtml(game.title.slice(0, 1))}</span>
       <span class="recent-copy"><b>${escapeHtml(game.title)}</b><span>${escapeHtml(game.category)} · Added ${escapeHtml(new Date(gameAddedDate(game)).toLocaleDateString())}</span></span>
-      <span class="recent-go" aria-hidden="true">↗</span>
-    </a>`).join('') : '<p class="empty-mini-state">No recent additions yet.</p>';
+      <span class="recent-go" aria-hidden="true">${launch.unavailable ? 'INFO' : '↗'}</span>
+    </a>`;
+  }).join('') : '<p class="empty-mini-state">No recent additions yet.</p>';
 }
 
 const roadmapStatusLabels = {
@@ -1074,7 +1097,7 @@ function feedbackDeviceInfo() {
 
   for (const key of [
     'deviceName', 'deviceType', 'manufacturer', 'model', 'operatingSystem', 'osVersion',
-    'firmwareVersion', 'assetTag', 'serialNumber', 'verificationStatus',
+    'firmwareVersion', 'verificationStatus',
   ]) {
     const control = document.querySelector(`[name="${key}"]`);
     const value = control.value.trim();
