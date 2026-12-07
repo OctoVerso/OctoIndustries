@@ -39,6 +39,8 @@ await cp(join(root, 'Octo-Industries'), join(output, 'Octo-Industries'), {
 });
 
 const rawFunctionsUrl = (process.env.SUPABASE_FUNCTIONS_URL || process.env.SUPABASE_URL || '').trim();
+const rawAnonKey = (process.env.SUPABASE_ANON_KEY || '').trim();
+const customerCloudSync = process.env.OCTO_CUSTOMER_CLOUD_SYNC === 'true';
 // Accept the project URL, a bare host, or the full functions URL; always end up with https://<host>/functions/v1.
 const functionsUrl = rawFunctionsUrl
   ? `${(/^https?:\/\//i.test(rawFunctionsUrl) ? rawFunctionsUrl : `https://${rawFunctionsUrl}`)
@@ -52,6 +54,19 @@ if (functionsUrl) {
   if (updated === config && !config.includes(functionsUrl)) throw new Error('Could not set functionsUrl in config.js.');
   await writeFile(configPath, updated);
 }
+
+const configPath = join(output, 'Octo-Industries/BehindTheScenes/hub/config.js');
+const config = await readFile(configPath, 'utf8');
+const supabaseUrl = functionsUrl.replace(/\/functions\/v1$/, '');
+const anonKey = rawAnonKey.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+const updatedConfig = config
+  .replace(/supabaseUrl:\s*'[^']*'/, `supabaseUrl: '${supabaseUrl}'`)
+  .replace(/anonKey:\s*'[^']*'/, `anonKey: '${anonKey}'`)
+  .replace(/customerCloudSync:\s*(?:true|false)/, `customerCloudSync: ${customerCloudSync ? 'true' : 'false'}`);
+if (updatedConfig === config && !config.includes(supabaseUrl)) {
+  throw new Error('Could not set customer-auth configuration in config.js.');
+}
+await writeFile(configPath, updatedConfig);
 
 // Short admin URL: <site>/admin/ forwards to the admin dashboard.
 await mkdir(join(output, 'admin'), { recursive: true });

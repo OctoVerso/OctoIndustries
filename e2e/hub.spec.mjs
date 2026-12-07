@@ -33,6 +33,17 @@ test('homepage loads with catalog content and no loading placeholders', async ({
   expect(failedRequests).toEqual([]);
 });
 
+test('customer account dialog keeps cloud sync disabled by default', async ({ page }) => {
+  await page.route('**/functions/v1/catalog', (route) => route.fulfill({ json: generatedCatalog }));
+  await page.route('**/functions/v1/roadmap', (route) => route.fulfill({ json: [] }));
+  await page.goto('/');
+  if (await page.locator('#menu-toggle').isVisible()) await page.locator('#menu-toggle').click();
+  await page.locator('#account-open').click();
+  await expect(page.locator('#account-dialog')).toBeVisible();
+  await expect(page.locator('#account-email-input')).toBeVisible();
+  await expect(page.locator('#account-status')).toContainText(/not configured|disabled|Cloud/i);
+});
+
 test('external-only games are labeled unavailable and never load external game pages', async ({ page }) => {
   const unavailableGames = generatedCatalog.filter((game) => ['tiny-fishing', 'krillion', 'turball'].includes(game.id));
   const externalRequests = [];

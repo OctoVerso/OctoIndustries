@@ -7,6 +7,9 @@
   const deploymentConfig = window.OCTO_CONFIG || {};
   const config = Object.assign({
     functionsUrl: 'https://egamrzyfjjabisybpait.supabase.co/functions/v1',
+    supabaseUrl: 'https://egamrzyfjjabisybpait.supabase.co',
+    anonKey: '',
+    customerCloudSync: false,
   }, deploymentConfig);
   if (isCodespacesPreview) config.functionsUrl = `${location.origin}/functions/v1`;
   else if (isLocalPreview) config.functionsUrl = deploymentConfig.functionsUrl === ''

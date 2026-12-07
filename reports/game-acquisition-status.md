@@ -9,7 +9,8 @@
 | Game | Acquisition | Runtime/network | Save | Test status | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | Plants vs. Zombies 2: Gardendless | `local-payload` | `local` / `not-required` | Level 3, `game-managed` | `partial` | `PvZ2/docs/save-store.js`, `PvZ2/docs/INSTALL.md` |
-| Eaglercraft 26.2 | `local-wrapper` | `unverified` / `unverified` | Unclassified | `not-run` | `Eaglercraft-1-8-8/ARTIFACT-VERIFICATION.md` |
+| B-Cubed | `local-payload` | `local` / `not-required` | Level 3, `hub-adapter` | `partial` | Native 30-level LocalStorage times plus Supabase merge pilot |
+| Eaglercraft 26.2 | `local-wrapper` | `local` / `optional` | Level 3, `game-managed` | `partial` | `Eaglercraft-1-8-8/ARTIFACT-VERIFICATION.md`; Chromium/WebKit launch probe |
 | Tiny Fishing | `external-only` | `external-required` / `required` | Level 0, `unsupported` | `not-run` | No redistribution permission is documented; launch unavailable and gameplay files excluded from public output |
 | Krillion | `external-only` | `external-required` / `required` | Level 0, `unsupported` | `not-run` | `Krillion/game.json`; local launch page explicitly unavailable without redirect |
 | Turball | `external-only` | `external-required` / `required` | Level 0, `unsupported` | `not-run` | Redistribution permission for the local web-build capture is not documented; launch unavailable and payload excluded from public output |
@@ -20,6 +21,9 @@ All other registered games currently emit `unverified` for acquisition, runtime 
 
 ## Current runtime reconciliation
 
+- B-Cubed is the first cloud-save pilot. Native completion times are captured/restored through the hub adapter; server merge keeps the fastest time per level and preserves a 10-revision backup window.
+- Brotato's 163 MB local payload assembled successfully in Chromium and iPad WebKit probes. Chromium observed its local announcement API request and WebKit produced a load assertion; engine startup is partial rather than fully device-qualified. Save support remains `unsupported` until native save semantics are captured.
+- Eaglercraft returned a local 200 launch and the nested runtime in Chromium and iPad WebKit probes; no required external asset was observed. Optional relay/multiplayer and enhanced network features remain unverified, and save support is browser-world state managed by the original runtime.
 - Tiny Fishing's locally stored capture rendered in an earlier guarded Chromium probe, but that proves neither redistribution permission nor save support. No permission is documented, so the current manifest is `external-only`, the local page is unavailable without redirecting, and the publication policy blocks its gameplay files.
 - Krillion remains unplayable because its authorized game package is unavailable. Its local page explains that limitation and does not redirect; a guarded Chromium probe returned HTTP 200 with no external requests.
 - Turball's repository capture includes telemetry integrations and has no documented redistribution permission. Its current launch is unavailable without redirecting, and the publication policy blocks its gameplay assets and telemetry files.

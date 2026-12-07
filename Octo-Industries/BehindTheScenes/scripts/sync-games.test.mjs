@@ -100,6 +100,7 @@ test('the generated main registry includes every importable game folder with com
   assert.equal(tinyFishing?.runtimeStatus, 'external-required');
   assert.equal(tinyFishing?.networkDependency, 'required');
   assert.equal(tinyFishing?.saveStatus, 'unsupported');
+  assert.match(tinyFishing?.banner || '', /^\/Octo-Industries\/branding\/fallback-banner\.svg\?v=[a-f\d]{16}$/);
   const brotato = catalog.find((game) => game.id === 'brotato');
   assert.equal(brotato?.acquisitionStatus, 'local-payload');
   assert.equal(brotato?.runtimeStatus, 'local');

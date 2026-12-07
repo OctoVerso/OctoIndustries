@@ -13,6 +13,14 @@ const { saveLevelProgress, loadGameProgress } =
   createGameProgressService(existingSupabaseClient);
 ```
 
+The workspace-wide helper is a compatibility API only. Game saves use the additive
+`merge_player_save` RPC, which derives the owner from `auth.uid()`, isolates saves
+by game and slot, deduplicates operations, merges B-Cubed completion times, and
+retains bounded revisions. Supabase customer sessions are separate from administrator
+authentication. Production cloud sync is disabled unless the build explicitly sets
+`OCTO_CUSTOMER_CLOUD_SYNC=true`; offline writes remain in the local save queue until
+authentication and network connectivity return.
+
 `saveLevelProgress(levelCompleted)` returns the final stored level, or `null` when nobody is signed in. `loadGameProgress()` returns level 1 when no user is signed in or no cloud row exists; it throws if the cloud request fails, so a network or authorization error cannot be mistaken for a new level-1 save. Connect the following handlers to the game's real level setter, completion callback, and sign-in success callback:
 
 ```ts

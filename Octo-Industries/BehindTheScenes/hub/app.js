@@ -2,6 +2,8 @@ import { getRouteTitle, normalizeHubRoute } from './route-utils.js';
 import { gameCategories, mergeGameCatalog, rankTrendingGames } from './catalog-utils.mjs';
 import { createPersistence } from './persistence.mjs';
 import { compareRegistryIntegrity } from './registry-integrity.mjs';
+import { createCustomerAuth } from './customer-auth.mjs';
+import { createCloudSaveService } from './cloud-saves.mjs';
 
 const normalizeGame = (game) => ({
   ...game,
@@ -14,6 +16,18 @@ const generatedCatalog = Array.isArray(window.OCTO_GAMES) ? window.OCTO_GAMES : 
 let games = [];
 let publicCatalogState = 'loading';
 const hubPersistence = createPersistence({ windowRef: window });
+const octoConfigForAuth = window.OCTO_CONFIG;
+const customerAuth = createCustomerAuth(octoConfigForAuth, {
+  storage: window.localStorage,
+  fetchImpl: window.fetch.bind(window),
+});
+const cloudSaves = octoConfigForAuth.customerCloudSync
+  ? createCloudSaveService(octoConfigForAuth, customerAuth, {
+      storage: window.localStorage,
+      fetchImpl: window.fetch.bind(window),
+      cryptoObject: window.crypto,
+    })
+  : null;
 console.info('[Octo Industries] Generated catalog metadata loaded.', { totalGames: generatedCatalog.length });
 if (!generatedCatalog.length) console.error('[Octo Industries] The generated catalog is missing or empty.');
 let byId = new Map(games.map((game) => [game.id, game]));
@@ -1179,6 +1193,82 @@ async function loadMyTickets() {
   }).join('');
 }
 
+function bindAccountControls() {
+  const dialog = document.querySelector('#account-dialog');
+  const open = document.querySelector('#account-open');
+  const close = document.querySelector('#account-close');
+  const form = document.querySelector('#account-form');
+  const signin = document.querySelector('#account-signin');
+  const signup = document.querySelector('#account-signup');
+  const signout = document.querySelector('#account-signout');
+  const status = document.querySelector('#account-status');
+  const fields = document.querySelector('#account-auth-fields');
+  const sessionPanel = document.querySelector('#account-session');
+  const email = document.querySelector('#account-email');
+  const syncStatus = document.querySelector('#account-sync-status');
+
+  function renderSession(session) {
+    const signedIn = Boolean(session?.user);
+    fields.hidden = signedIn;
+    sessionPanel.hidden = !signedIn;
+    if (signedIn) {
+      email.textContent = session.user.email || 'Signed-in customer';
+      syncStatus.textContent = cloudSaves
+        ? `Cloud sync enabled; ${cloudSaves.pendingCount()} save update(s) pending.`
+        : 'Cloud sync is currently disabled for production.';
+    }
+  }
+
+  open?.addEventListener('click', () => {
+    status.textContent = octoConfigForAuth.anonKey
+      ? ''
+      : 'Customer authentication is not configured in this preview.';
+    renderSession(customerAuth.getSession());
+    dialog?.showModal();
+  });
+  close?.addEventListener('click', () => dialog?.close());
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  form?.removeAttribute('method');
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const emailInput = document.querySelector('#account-email-input');
+    const passwordInput = document.querySelector('#account-password-input');
+    if (!form.reportValidity()) return;
+    status.textContent = 'Signing in…';
+    try {
+      const session = await customerAuth.signIn(emailInput.value.trim(), passwordInput.value);
+      renderSession(session);
+      status.textContent = 'Signed in.';
+      if (cloudSaves) void cloudSaves.flush();
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  });
+  signup?.addEventListener('click', async () => {
+    const emailInput = document.querySelector('#account-email-input');
+    const passwordInput = document.querySelector('#account-password-input');
+    if (!form.reportValidity()) return;
+    status.textContent = 'Creating account…';
+    try {
+      const session = await customerAuth.signUp(emailInput.value.trim(), passwordInput.value);
+      renderSession(session);
+      status.textContent = session
+        ? 'Account created and signed in.'
+        : 'Check your email to confirm the account.';
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  });
+  signout?.addEventListener('click', async () => {
+    await customerAuth.signOut();
+    renderSession(null);
+    status.textContent = 'Signed out. This browser keeps its local saves.';
+  });
+  void customerAuth.restore().then(renderSession);
+}
+
 function bindFeedbackForm() {
   const dialog = document.querySelector('#feedback-dialog');
   const form = document.querySelector('#feedback-form');
@@ -1409,6 +1499,7 @@ function drawAmbient() {
 function start() {
   const bootScreen = document.querySelector('#boot-screen');
   bindFeedbackForm();
+  bindAccountControls();
   requestAnimationFrame(() => bootScreen?.classList.add('is-ready'));
   window.setTimeout(() => bootScreen?.remove(), 550);
 

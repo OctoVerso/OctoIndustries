@@ -46,6 +46,7 @@
       <a class="nav-link" href="#/about" data-route="/about">🐙 │ About</a>
       <a class="nav-link" href="#/contact" data-route="/contact">✉️ │ Contact Me</a>
       <button class="nav-link" id="feedback-open" type="button" data-route="/inquiries">📨 │ Inquiries</button>
+      <button class="nav-link" id="account-open" type="button">☁️ │ Account</button>
       <a class="nav-link" href="Octo-Industries/BehindTheScenes/admin/">🛠️ │ Admin Dashboard</a>
     </nav>
     <a class="header-cta" href="#/games" data-route="/games"><span class="live-dot"></span><span><b id="header-count">06</b> TITLES</span><span class="cta-arrow" aria-hidden="true">↗</span></a>
@@ -271,6 +272,36 @@
     </section>
 
   </main>
+
+  <dialog class="feedback-dialog" id="account-dialog" aria-labelledby="account-title">
+    <form method="dialog" class="feedback-dialog-shell" id="account-form">
+      <div class="feedback-dialog-header">
+        <div>
+          <p class="module-kicker">Cloud Account</p>
+          <h2 id="account-title">Customer sign-in</h2>
+        </div>
+        <button type="button" class="feedback-close" id="account-close" aria-label="Close account dialog">×</button>
+      </div>
+      <div id="account-session" hidden>
+        <p id="account-email"></p>
+        <p id="account-sync-status">Cloud sync is currently disabled.</p>
+        <button type="button" class="button button-secondary" id="account-signout">Sign out</button>
+      </div>
+      <div id="account-auth-fields">
+        <label for="account-email-input">Email
+          <input id="account-email-input" type="email" autocomplete="email" maxlength="320" required>
+        </label>
+        <label for="account-password-input">Password
+          <input id="account-password-input" type="password" autocomplete="current-password" minlength="8" maxlength="128" required>
+        </label>
+        <div class="feedback-actions">
+          <button type="button" class="button button-secondary" id="account-signup">Create account</button>
+          <button type="submit" class="button button-primary" id="account-signin">Sign in</button>
+        </div>
+      </div>
+      <p class="feedback-status" id="account-status" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
 
   <dialog class="feedback-dialog" id="feedback-dialog" aria-labelledby="feedback-title">
     <form class="feedback-form" id="feedback-form">

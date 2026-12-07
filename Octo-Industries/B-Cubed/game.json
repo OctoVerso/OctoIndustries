@@ -12,5 +12,10 @@
   "bannerSource": "screenshots/01-gameplay.png",
   "bannerFit": "contain",
   "saveLevel": 3,
+  "acquisitionStatus": "local-payload",
+  "runtimeStatus": "local",
+  "networkDependency": "not-required",
+  "saveStatus": "hub-adapter",
+  "testStatus": "partial",
   "sourceUrl": "https://ubgforschool.gitlab.io/game/b-cubed.html"
 }

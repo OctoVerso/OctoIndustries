@@ -29,6 +29,8 @@ const migrationMarkers = new Map([
   ['20261126000000_catalog_game_versions.sql', "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'games' and column_name = 'version' and is_nullable = 'NO')"],
   ['20261202000000_feedback_device_info.sql', "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'feedback' and column_name = 'device_info')"],
   ['20261203000000_user_progress.sql', "to_regclass('public.user_progress') is not null and to_regprocedure('public.update_highest_level(uuid,integer)') is not null and (select count(*) = 2 from pg_policies where schemaname = 'public' and tablename = 'user_progress')"],
+  ['20261207000000_player_game_saves.sql', "to_regclass('public.player_game_saves') is not null and to_regclass('public.player_save_operations') is not null and to_regclass('public.player_save_revisions') is not null and to_regprocedure('public.merge_player_save(text,text,integer,jsonb,text,uuid,bigint)') is not null"],
+  ['20261207010000_player_save_idempotency_fix.sql', "to_regprocedure('public.merge_player_save(text,text,integer,jsonb,text,uuid,bigint)') is not null"],
 ]);
 
 function parseEnv(text) {
