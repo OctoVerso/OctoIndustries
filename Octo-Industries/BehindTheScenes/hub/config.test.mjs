@@ -37,6 +37,12 @@ test('localhost previews retain their local function endpoint', () => {
   assert.equal(config.apiUrl('/api/admin/session'), 'http://localhost:8080/functions/v1/admin/session');
 });
 
+test('local test servers never fall through to the production API host', () => {
+  const config = configure('127.0.0.1', '4173');
+  assert.equal(config.apiUrl('/api/catalog'), 'http://127.0.0.1:4173/functions/v1/catalog');
+  assert.equal(config.functionsUrl.includes('supabase.co'), false);
+});
+
 test('localhost previews can explicitly disable their local API proxy', () => {
   const config = configure('localhost', '8080', { functionsUrl: '' });
   assert.throws(() => config.apiUrl('/api/admin/session'), /APIs are disabled/);

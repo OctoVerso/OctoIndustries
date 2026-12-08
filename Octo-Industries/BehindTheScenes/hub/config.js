@@ -2,7 +2,7 @@
   const script = document.currentScript;
   // This file lives at Octo-Industries/BehindTheScenes/hub/config.js, three levels below the site root.
   const siteRoot = new URL('../../../', script.src).href;
-  const isLocalPreview = ['localhost', '127.0.0.1'].includes(location.hostname) && location.port === '8080';
+  const isLocalPreview = ['localhost', '127.0.0.1'].includes(location.hostname);
   const isCodespacesPreview = location.hostname.endsWith('.app.github.dev');
   const deploymentConfig = window.OCTO_CONFIG || {};
   const config = Object.assign({

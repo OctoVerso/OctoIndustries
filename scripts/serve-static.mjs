@@ -1,9 +1,11 @@
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { realpath, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isPublicPath } from './publication-policy.mjs';
+import { addBCubedSaveBridge } from './bcubed-save-bridge.mjs';
 
 export function createStaticServer(directory, prefix = '') {
   const root = resolve(directory);
@@ -64,8 +66,14 @@ export function createStaticServer(directory, prefix = '') {
       if (metadata.isDirectory()) { file = resolve(file, 'index.html'); metadata = await stat(file); }
       const real = await realpath(file), realRoot = await realpath(root);
       if (!real.startsWith(realRoot + sep)) { response.writeHead(404).end(); return; }
+      let patchedBody = null;
+      if (pathname === 'Octo-Industries/B-Cubed/scripts/bcubed.js') {
+        patchedBody = Buffer.from(addBCubedSaveBridge(await readFile(file, 'utf8')));
+        metadata = { ...metadata, size: patchedBody.length };
+      }
       response.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Content-Length': metadata.size, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' });
       if (request.method === 'HEAD') response.end();
+      else if (patchedBody) response.end(patchedBody);
       else createReadStream(file).on('error', () => response.destroy()).pipe(response);
     } catch { if (!response.headersSent) response.writeHead(404); response.end(); }
   });

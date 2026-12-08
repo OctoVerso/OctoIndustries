@@ -1201,21 +1201,29 @@ function bindAccountControls() {
   const signin = document.querySelector('#account-signin');
   const signup = document.querySelector('#account-signup');
   const signout = document.querySelector('#account-signout');
+  const recover = document.querySelector('#account-recover');
+  const updatePassword = document.querySelector('#account-update-password');
   const status = document.querySelector('#account-status');
   const fields = document.querySelector('#account-auth-fields');
   const sessionPanel = document.querySelector('#account-session');
   const email = document.querySelector('#account-email');
   const syncStatus = document.querySelector('#account-sync-status');
 
-  function renderSession(session) {
-    const signedIn = Boolean(session?.user);
-    fields.hidden = signedIn;
-    sessionPanel.hidden = !signedIn;
+  async function renderSession(session) {
+    const signedIn = Boolean(session?.accessToken && session?.user);
+    const recovering = session?.recovery === true;
+    fields.hidden = signedIn && !recovering;
+    sessionPanel.hidden = !signedIn || recovering;
+    updatePassword.hidden = !session?.recovery;
     if (signedIn) {
       email.textContent = session.user.email || 'Signed-in customer';
-      syncStatus.textContent = cloudSaves
-        ? `Cloud sync enabled; ${cloudSaves.pendingCount()} save update(s) pending.`
-        : 'Cloud sync is currently disabled for production.';
+      syncStatus.textContent = session.offline
+        ? 'Authentication service is temporarily unreachable. Your local session and saves are retained.'
+        : cloudSaves
+          ? `Cloud sync enabled; ${await cloudSaves.pendingCount()} save update(s) pending.`
+          : 'Cloud sync is currently disabled for production.';
+    } else if (session?.offline) {
+      status.textContent = 'Authentication is temporarily unavailable; the saved session was retained.';
     }
   }
 
@@ -1223,7 +1231,7 @@ function bindAccountControls() {
     status.textContent = octoConfigForAuth.anonKey
       ? ''
       : 'Customer authentication is not configured in this preview.';
-    renderSession(customerAuth.getSession());
+    void renderSession(customerAuth.getSession());
     dialog?.showModal();
   });
   close?.addEventListener('click', () => dialog?.close());
@@ -1239,8 +1247,8 @@ function bindAccountControls() {
     status.textContent = 'Signing in…';
     try {
       const session = await customerAuth.signIn(emailInput.value.trim(), passwordInput.value);
-      renderSession(session);
-      status.textContent = 'Signed in.';
+      await renderSession(session);
+      status.textContent = session.offline ? 'Signed in offline; cloud synchronization will retry.' : 'Signed in.';
       if (cloudSaves) void cloudSaves.flush();
     } catch (error) {
       status.textContent = error.message;
@@ -1253,20 +1261,48 @@ function bindAccountControls() {
     status.textContent = 'Creating account…';
     try {
       const session = await customerAuth.signUp(emailInput.value.trim(), passwordInput.value);
-      renderSession(session);
-      status.textContent = session
+      await renderSession(session);
+      status.textContent = session?.accessToken
         ? 'Account created and signed in.'
-        : 'Check your email to confirm the account.';
+        : 'Check your email to confirm the account before signing in.';
     } catch (error) {
       status.textContent = error.message;
     }
   });
   signout?.addEventListener('click', async () => {
     await customerAuth.signOut();
-    renderSession(null);
+    await renderSession(null);
     status.textContent = 'Signed out. This browser keeps its local saves.';
   });
-  void customerAuth.restore().then(renderSession);
+  recover?.addEventListener('click', async () => {
+    const emailInput = document.querySelector('#account-email-input');
+    if (!emailInput.reportValidity()) return;
+    status.textContent = 'Sending password recovery email…';
+    try {
+      await customerAuth.sendPasswordRecovery(emailInput.value.trim());
+      status.textContent = 'If the address belongs to an account, password recovery instructions will be sent.';
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  });
+  updatePassword?.addEventListener('click', async () => {
+    const passwordInput = document.querySelector('#account-password-input');
+    if (!passwordInput.reportValidity()) return;
+    try {
+      await customerAuth.updatePassword(passwordInput.value);
+      status.textContent = 'Password updated. You can now sign in.';
+      await customerAuth.signOut();
+      await renderSession(null);
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  });
+  customerAuth.onSessionChange((session) => { void renderSession(session); });
+  void customerAuth.recoverFromUrl()
+    .catch((error) => { status.textContent = error.message; })
+    .then(() => customerAuth.restore())
+    .then(renderSession)
+    .catch((error) => { status.textContent = error.message; });
 }
 
 function bindFeedbackForm() {
