@@ -3,6 +3,7 @@
 - **Branch:** `development/chatgpt-recovery-20261207`
 - **Starting commit:** `29f4f6bae724f45779930c06a218e979ef690b82`
 - **Validated implementation commit:** `7ffd872d7822fa6141e6b2461d1d98b1f2119a41`
+- **Global Octo Accounts implementation commit:** `5ae5695e5fb72ab8a475234c795524e3d3c6c230`
 - **Draft pull request:** [#9](https://github.com/OctoVerso/OctoIndustries/pull/9)
 **Production changes:** None. No production deployment, migration, Auth setting, credential rotation, cloud-sync enablement, or merge was performed.
 
@@ -16,10 +17,10 @@
 | 4. Preview and migration reliability | Implemented and locally verified | The existing migration ledger and `20261203000000_user_progress.sql` were not rewritten. Additive player-save migrations remain in history; corrective validation/locking migration `20261207100000_player_save_validation_and_locking.sql` is committed. Fresh, interrupted, partially applied, repeated, and ambiguous-ledger behavior has focused test coverage. |
 | 5. Inquiry privacy and diagnostics | Source safeguards complete; production release blocked | Privacy protections remain covered by tests. The production diagnostics mismatch still requires a separately approved backend deployment. |
 | 6. Publication and runtime restrictions | Complete for the current release candidate | Pages build and artifact credential scan pass. Production customer cloud synchronization remains disabled. Unlicensed or unavailable games are not made playable through redirects or external payloads. |
-| 7. Cloud progress and customer saves | Implemented and verified against isolated local PostgreSQL; production rollout blocked | Game/slot isolation, owner RLS, atomic monotonic merge, idempotency, canonical checksums, revision backups, guest/account isolation, consented import, and durable offline queue are implemented. The B-Cubed bridge is integrated with actual gameplay and passes local PostgreSQL gameplay tests. Supabase customer Auth was mocked in tests; no genuine live customer Auth session was used. |
+| 7. Cloud progress and customer saves | Shared Octo customer account UI implemented; saves verified against isolated local PostgreSQL; production rollout blocked | The hub and supported same-origin games now use one Octo customer identity, with a global account entry, profile route, registration/sign-in/recovery, profile and password settings, and global sign-out. B-Cubed is the only currently verified game adapter; its game/slot isolation, owner RLS, atomic monotonic merge, idempotency, canonical checksums, revision backups, guest/account isolation, consented import, and durable offline queue remain in place. Supabase customer Auth was mocked in browser tests; no genuine live customer Auth session was used. |
 | 8. Game runtime investigations | Partially verified; remaining runtime/device evidence is documented | Brotato local engine startup/assets and Eaglercraft local runtime initialization were observed. Brotato save behavior and Eaglercraft world-save behavior remain unverified. Physical iPad Safari gameplay was not tested. |
 | 9. Security, performance, and administrative reliability | Implemented/tested within repository and isolated staging scope | Source, history, and built-artifact credential scans report zero findings. PostgreSQL, migration-ledger, account-boundary, and admin regressions pass. Production Auth settings, live RLS, backup/PITR, billing, and external dashboards require authorized access. |
-| 10. Final integration and handover | Validated for the stated local/staged scope | `npm run test:all`, source checks, security scans, Pages build, the full Chromium profile matrix, targeted WebKit/iPad regressions, and private staging checks pass. Remaining external and physical-device blockers are listed below. |
+| 10. Final integration and handover | Validated for the stated local/staged scope | The original test suites, source/security checks, Pages build, account browser flows across mobile/tablet/iPad/desktop profiles, targeted WebKit/iPad account flows, and private staging checks pass. Remaining external and physical-device blockers are listed below. |
 
 ## Cloud-save architecture and safety
 
@@ -58,6 +59,65 @@ Results from this final hardening run:
 - Staging returned HTTP 200 on loopback port 8080. Codespaces reports forwarded port **8080 as Private**: `https://bug-free-barnacle-5gj7vjwg776qh4jq5-8080.app.github.dev/`.
 
 Auth limitations: customer Auth unit/E2E responses are mocked; PostgreSQL E2E uses synthetic local JWT identities. This verifies database RLS and save behavior against real local PostgreSQL, but does **not** prove a genuine Supabase Auth login/refresh or production-project configuration.
+
+## Global Octo Accounts implementation addendum
+
+The account implementation is committed as
+`5ae5695e5fb72ab8a475234c795524e3d3c6c230` on the recovery branch and is
+included in the existing draft PR #9.
+
+The centralized account experience is available at the public hub's `#/account`
+route and through the shared account control in the hub navigation. Locally
+branded same-origin game pages expose the same Octo Account entry and return to
+that profile. `getOctoAccount` provides a per-document singleton; origin-scoped
+session storage and cross-tab notifications keep supported pages on the same
+customer identity. Customer Auth remains separate from administrator auth.
+
+The profile displays the signed-in email, account creation date, editable
+display name, password controls, and connected game summaries from registered
+adapters. The B-Cubed adapter is the only registered/verified save integration;
+its private progress is displayed only when its authenticated cloud service is
+available. Other games do not gain account requirements or unsupported progress
+claims. Production customer cloud synchronization remains disabled.
+
+Current product/verification limitations: browser account tests use mocked Auth
+HTTP responses; no genuine Supabase Auth account was used. Static hosting stores
+the current session in same-origin browser storage (never in a URL), not an
+HttpOnly server cookie. Profile-picture uploads, usernames, preference controls,
+and email changes are not implemented. Production Auth settings, redirects, and
+provider behavior require authorized staging verification.
+
+Follow-up validation on the built Pages artifact:
+
+- `npm run test:all`: **123 passed, 0 failed** (47 backend, 66 frontend, 10 tooling).
+- `npm run check`: passed; 60 source files checked.
+- `npm run security:scan`: 5,016 text blobs scanned; 0 potential credential findings.
+- `node scripts/scan-secrets.mjs --artifact`: 3,928 text blobs scanned; 0 findings.
+- `npm run pages:build`: passed; customer cloud sync remains disabled in the built config.
+- Account Playwright flows: **14/14** across mobile, tablet, iPad viewport, Stage Manager, and desktop profiles against both private staging source and the built Pages artifact.
+- Account WebKit/iPad WebKit flows: **6/6** passed against the built Pages artifact.
+- `git diff --check`: passed.
+- Private staging on loopback port 8080 returned HTTP 200 and remains available.
+
+Account implementation files: `index.html`;
+`Octo-Industries/BehindTheScenes/HomeScreen-Hub.html`;
+`Octo-Industries/BehindTheScenes/hub/app.js`;
+`Octo-Industries/BehindTheScenes/hub/app.css`;
+`Octo-Industries/BehindTheScenes/hub/customer-auth.mjs`;
+`Octo-Industries/BehindTheScenes/hub/customer-cloud.test.mjs`;
+`Octo-Industries/BehindTheScenes/hub/customer-account.mjs`;
+`Octo-Industries/BehindTheScenes/hub/customer-account.test.mjs`;
+`Octo-Industries/BehindTheScenes/hub/customer-game-adapters.mjs`;
+`Octo-Industries/BehindTheScenes/hub/customer-game-adapters.test.mjs`;
+`Octo-Industries/BehindTheScenes/hub/account-widget.mjs`;
+`Octo-Industries/BehindTheScenes/hub/cloud-pilot.mjs`;
+`Octo-Industries/BehindTheScenes/hub/route-utils.js`;
+`Octo-Industries/BehindTheScenes/hub/route-utils.test.mjs`;
+`Octo-Industries/branding/game-branding.js`;
+`Octo-Industries/branding/game-branding.css`;
+`Octo-Industries/BehindTheScenes/branding-config.test.mjs`;
+`e2e/octo-accounts.spec.mjs`;
+`docs/octo-accounts.md`; and `docs/game-progress-sync.md`.
 
 ## Changed files in implementation commit `7ffd872d7822fa6141e6b2461d1d98b1f2119a41`
 
