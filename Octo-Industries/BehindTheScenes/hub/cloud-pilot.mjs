@@ -1,4 +1,4 @@
-import { createCustomerAuth } from './customer-auth.mjs';
+import { getOctoAccount } from './customer-account.mjs';
 import { createCloudSaveService } from './cloud-saves.mjs';
 
 const GAME_ID = 'b-cubed';
@@ -131,7 +131,7 @@ async function start() {
   const config = window.OCTO_CONFIG;
   if (!config?.customerCloudSync) return;
   await waitForNativeSaveBridge();
-  const auth = createCustomerAuth(config, {
+  const auth = getOctoAccount(config, {
     storage: window.localStorage,
     fetchImpl: fetch.bind(window),
     windowRef: window,

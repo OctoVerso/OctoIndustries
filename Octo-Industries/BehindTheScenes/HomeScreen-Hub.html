@@ -59,6 +59,23 @@
       font-weight: 500;
     }
 
+    .account-link {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      padding: 0 14px;
+      border: 1px solid rgba(93, 156, 236, .34);
+      border-radius: 8px;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .account-link:hover,
+    .account-link:focus-visible { border-color: var(--yellow); color: var(--yellow); }
+
+    .header-account-group { display: flex; align-items: center; gap: 14px; }
+
     .intro { padding: 76px 0 44px; max-width: 700px; }
 
     .eyebrow {
@@ -194,7 +211,7 @@
   <div class="shell">
     <header>
       <a class="brand" href="../../index.html#home" aria-label="Octo Industries Game Hub home"><img class="brand-logo" src="../branding/horizontal-logo.png" alt="Octo Industries"></a>
-      <div class="status">Game Room / 05 titles ready</div>
+      <div class="header-account-group"><div class="status">Game Room / 05 titles ready</div><a class="account-link" href="../../index.html#/account">Octo Account</a></div>
     </header>
 
     <main>

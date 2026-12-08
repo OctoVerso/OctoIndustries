@@ -269,17 +269,27 @@ test('sign-up explicitly reports email confirmation when no session is issued', 
     expiresAt: Date.now() + 60 * 60 * 1000,
     user: { id: 'existing-account' },
   }) });
+  let signupBody;
   const auth = createCustomerAuth(cloudConfig(), {
     storage,
-    fetchImpl: async () => ({
+    fetchImpl: async (url, options) => {
+      assert.match(String(url), /\/auth\/v1\/signup$/);
+      signupBody = JSON.parse(options.body);
+      return ({
       ok: true,
       status: 200,
       json: async () => ({ user: { id: 'confirm-me', email: 'a@example.test' } }),
-    }),
+      });
+    },
   });
-  const result = await auth.signUp('a@example.test', 'password-123');
+  const result = await auth.signUp('a@example.test', 'password-123', { displayName: 'Octo Player' });
   assert.equal(result.confirmationRequired, true);
   assert.equal(result.accessToken, undefined);
+  assert.deepEqual(signupBody, {
+    email: 'a@example.test',
+    password: 'password-123',
+    data: { display_name: 'Octo Player' },
+  });
   assert.equal(auth.getSession().user.id, 'existing-account');
 });
 
@@ -299,6 +309,69 @@ test('password recovery uses customer Auth endpoints', async () => {
   assert.match(calls[0].url, /\/auth\/v1\/recover$/);
   assert.equal(calls[1].method, 'PUT');
   assert.deepEqual(calls[1].body, { password: 'new-password' });
+});
+
+test('profile updates use the authenticated customer and persist only that account response', async () => {
+  const storage = memoryStorage({ 'octo-industries.customer-session': JSON.stringify({
+    accessToken: 'account-a-access',
+    refreshToken: 'account-a-refresh',
+    expiresAt: Date.now() + 60 * 60 * 1000,
+    user: { id: 'account-a', email: 'a@example.test' },
+  }) });
+  let request;
+  const auth = createCustomerAuth(cloudConfig(), {
+    storage,
+    fetchImpl: async (url, options) => {
+      request = { url: String(url), method: options.method, authorization: options.headers.Authorization, body: JSON.parse(options.body) };
+      return { ok: true, status: 200, json: async () => ({
+        id: 'account-a',
+        email: 'a@example.test',
+        user_metadata: { display_name: 'Octo Player' },
+      }) };
+    },
+  });
+
+  await auth.updateProfile({ displayName: '  Octo Player  ' });
+  assert.equal(request.url, 'https://example.supabase.co/auth/v1/user');
+  assert.equal(request.method, 'PUT');
+  assert.equal(request.authorization, 'Bearer account-a-access');
+  assert.deepEqual(request.body, { data: { display_name: 'Octo Player' } });
+  assert.equal(auth.getSession().user.user_metadata.display_name, 'Octo Player');
+  assert.equal(JSON.parse(storage.getItem('octo-industries.customer-session')).user.user_metadata.display_name, 'Octo Player');
+});
+
+test('profile updates reject invalid names and cannot overwrite a switched account', async () => {
+  const storage = memoryStorage({ 'octo-industries.customer-session': JSON.stringify({
+    accessToken: 'account-a-access',
+    refreshToken: 'account-a-refresh',
+    expiresAt: Date.now() + 60 * 60 * 1000,
+    user: { id: 'account-a' },
+  }) });
+  let releaseResponse;
+  const delayedResponse = new Promise((resolve) => { releaseResponse = resolve; });
+  let calls = 0;
+  const auth = createCustomerAuth(cloudConfig(), {
+    storage,
+    fetchImpl: async () => {
+      calls += 1;
+      return delayedResponse;
+    },
+  });
+
+  await assert.rejects(auth.updateProfile({ displayName: ' \n ' }), /Display name/);
+  assert.equal(calls, 0);
+  const update = auth.updateProfile({ displayName: 'Changed name' });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(calls, 1);
+  storage.setItem('octo-industries.customer-session', JSON.stringify({
+    accessToken: 'account-b-access',
+    refreshToken: 'account-b-refresh',
+    expiresAt: Date.now() + 60 * 60 * 1000,
+    user: { id: 'account-b' },
+  }));
+  releaseResponse({ ok: true, status: 200, json: async () => ({ id: 'account-a', user_metadata: { display_name: 'Changed name' } }) });
+  await assert.rejects(update, /account changed/);
+  assert.equal(auth.getSession().user.id, 'account-b');
 });
 
 test('offline operations persist independently and monotonically across retries', async () => {

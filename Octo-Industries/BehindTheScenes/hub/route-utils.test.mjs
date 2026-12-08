@@ -6,9 +6,11 @@ test('hub routes normalize and resolve to the correct public pages', () => {
   assert.equal(normalizeHubRoute('/'), '/');
   assert.equal(normalizeHubRoute('/games'), '/games');
   assert.equal(normalizeHubRoute('/inquiries/'), '/inquiries');
+  assert.equal(normalizeHubRoute('/account/'), '/account');
   assert.equal(normalizeHubRoute('https://example.com/trending'), '/trending');
   assert.equal(normalizeHubRoute('/about#team'), '/about');
   assert.equal(getRouteTitle('/coming-soon'), 'Coming Soon | Octo Industries');
   assert.equal(getRouteTitle('/news'), 'Octo News | Octo Industries');
+  assert.equal(getRouteTitle('/account'), 'Your Octo Account | Octo Industries');
   assert.equal(getRouteTitle('/games/b-cubed'), 'Game Details | Octo Industries');
 });

@@ -22,6 +22,14 @@ function persistSession(session, storage) {
   }
 }
 
+function validateDisplayName(value) {
+  const normalized = typeof value === 'string' ? value.trim() : '';
+  if (!normalized || normalized.length > 64 || /[\u0000-\u001f\u007f]/.test(normalized)) {
+    throw new Error('Display name must be 1-64 characters without control characters.');
+  }
+  return normalized;
+}
+
 export function loadCustomerSession(storage = globalThis.localStorage) {
   return loadSession(storage);
 }
@@ -294,8 +302,9 @@ export function createCustomerAuth(config, options = {}) {
     }
   }
 
-  async function signUp(email, password) {
-    const data = await request('/auth/v1/signup', { body: { email, password } });
+  async function signUp(email, password, { displayName } = {}) {
+    const metadata = displayName === undefined ? {} : { data: { display_name: validateDisplayName(displayName) } };
+    const data = await request('/auth/v1/signup', { body: { email, password, ...metadata } });
     if (data.access_token) {
       const signedUp = await withRefreshLock(() => {
         const next = normalizeTokenResponse(data);
@@ -322,9 +331,14 @@ export function createCustomerAuth(config, options = {}) {
   }
 
   async function updatePassword(password, accessToken) {
-    const requestedSession = readSession();
+    let requestedSession = readSession();
     session = requestedSession;
-    accessToken ||= requestedSession?.accessToken;
+    if (!accessToken) {
+      const active = await getValidSession();
+      requestedSession = readSession();
+      session = requestedSession;
+      accessToken = active?.accessToken;
+    }
     if (!accessToken) throw new Error('Open the password recovery link before changing your password.');
     const data = await request('/auth/v1/user', { method: 'PUT', accessToken, body: { password } });
     if (data.id) {
@@ -334,6 +348,28 @@ export function createCustomerAuth(config, options = {}) {
         else session = current;
       });
     }
+    return data;
+  }
+
+  async function updateProfile({ displayName } = {}) {
+    const normalizedName = validateDisplayName(displayName);
+    const active = await getValidSession();
+    if (!active?.accessToken || !active.user?.id) throw new Error('Sign in before updating your profile.');
+    const requestedSession = readSession();
+    if (!sameSessionCredentials(requestedSession, active)) throw new Error('Customer account changed before the profile could be updated.');
+    const data = await request('/auth/v1/user', {
+      method: 'PUT',
+      accessToken: active.accessToken,
+      body: { data: { display_name: normalizedName } },
+    });
+    await withRefreshLock(() => {
+      const current = readSession();
+      if (!sameSessionCredentials(current, requestedSession)) {
+        session = current;
+        throw new Error('Customer account changed while the profile was being updated.');
+      }
+      setSession({ ...current, user: data });
+    });
     return data;
   }
 
@@ -412,6 +448,7 @@ export function createCustomerAuth(config, options = {}) {
     signOut,
     sendPasswordRecovery,
     updatePassword,
+    updateProfile,
     verifyEmail,
     recoverFromUrl,
     onSessionChange(listener) {

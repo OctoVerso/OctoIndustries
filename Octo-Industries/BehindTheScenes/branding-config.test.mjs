@@ -32,6 +32,7 @@ async function evaluateBrandingScript() {
 
   const document = {
     body,
+    head: { append() {} },
     currentScript: {
       src: 'file:///workspaces/Personal/Octo-Industries/branding/game-branding.js',
     },
@@ -97,6 +98,7 @@ test('global branding config updates the live overlay without duplicating badges
   assert.equal(body.dataset.octoWatermarkCorner, 'bottom-right');
   assert.equal(body.style['--octo-watermark-opacity'], '0.15');
   assert.equal(appended.filter((node) => node.className === 'octo-game-brand').length, 1);
+  assert.equal(appended.filter((node) => node.className === 'octo-account-entry').length, 1);
 
   windowObject.OCTO_GAME_BRANDING_CONFIG = {
     hubButtonPosition: 'bottom-left',
@@ -108,4 +110,5 @@ test('global branding config updates the live overlay without duplicating badges
   assert.equal(body.dataset.octoWatermarkCorner, 'none');
   assert.equal(body.style['--octo-watermark-opacity'], '0.32');
   assert.equal(appended.filter((node) => node.className === 'octo-game-brand').length, 1);
+  assert.equal(appended.filter((node) => node.className === 'octo-account-entry').length, 1);
 });

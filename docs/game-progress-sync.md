@@ -4,7 +4,16 @@ The `user_progress` row is shared by every deployment connected to this Supabase
 
 ## Client setup
 
-Pass the application's authenticated `@supabase/supabase-js` client to the shared helper. The client must be initialized with the same project URL and public/publishable key in both deployments:
+The public hub and supported games use the shared Octo customer identity,
+provided by `getOctoAccount` in
+`Octo-Industries/BehindTheScenes/hub/customer-account.mjs`. B-Cubed reuses this
+account client; it does not create a game-specific account. See
+[`octo-accounts.md`](./octo-accounts.md) for the account UI, session, and future
+game-adapter contract.
+
+The workspace-wide helper below is retained as a compatibility API for callers
+that already have an authenticated `@supabase/supabase-js` client. The client
+must be initialized with the same project URL and public/publishable key in both deployments:
 
 ```ts
 import { createGameProgressService } from "../shared/game-progress";

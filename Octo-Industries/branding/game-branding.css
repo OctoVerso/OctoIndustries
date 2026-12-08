@@ -1,4 +1,5 @@
 .octo-game-brand,
+.octo-account-entry,
 .octo-game-watermark {
   box-sizing: border-box;
   position: fixed;
@@ -79,6 +80,45 @@ body[data-octo-home-corner='bottom-right'] .octo-game-brand {
   height: 100%;
   border-radius: 50%;
   object-fit: contain;
+}
+
+.octo-account-entry {
+  position: fixed;
+  z-index: 2147483645;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  right: calc(env(safe-area-inset-right, 0px) + 10px);
+  display: inline-flex;
+  min-width: 88px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid rgba(101, 230, 227, .36);
+  border-radius: 22px;
+  background: rgba(7, 16, 25, .86);
+  color: #eef8fb;
+  font: 600 11px/1 system-ui, sans-serif;
+  text-decoration: none;
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+  pointer-events: auto;
+  transition: border-color .18s ease, background .18s ease;
+}
+.octo-account-entry:hover,
+.octo-account-entry:focus-visible { border-color: #65e6e3; background: rgba(9, 28, 36, .96); }
+.octo-account-entry:focus-visible { outline: 2px solid #65e6e3; outline-offset: 3px; }
+.octo-account-avatar {
+  display: inline-grid;
+  width: 23px;
+  height: 23px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(101, 230, 227, .48);
+  border-radius: 50%;
+  background: rgba(23, 201, 255, .16);
+  color: #65e6e3;
+  font-weight: 700;
 }
 
 .octo-game-watermark {
