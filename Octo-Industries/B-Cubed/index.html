@@ -88,6 +88,97 @@
             <p id="bcubed-options"><button id="bcubed-music-toggle"></button><button id="bcubed-sound-toggle"></button></p>
         </div>
 
+        <script>
+            (function () {
+                var nativeStorage = window.localStorage;
+                var prefix = 'octo.bcubed.save:';
+                function owner() {
+                    try {
+                        var session = JSON.parse(nativeStorage.getItem('octo-industries.customer-session') || 'null');
+                        return session && session.user && session.user.id
+                            ? 'account:' + session.user.id
+                            : 'guest';
+                    } catch (_) {
+                        return 'guest';
+                    }
+                }
+                function scopedKey(key) {
+                    return prefix + owner() + ':' + key;
+                }
+                ['BCubed.times', 'BCubed.music', 'BCubed.sound'].forEach(function (key) {
+                    var legacyValue = nativeStorage.getItem(key);
+                    var guestKey = prefix + 'guest:' + key;
+                    if (legacyValue !== null && nativeStorage.getItem(guestKey) === null) {
+                        nativeStorage.setItem(guestKey, legacyValue);
+                    }
+                    if (legacyValue !== null) nativeStorage.removeItem(key);
+                });
+                var scopedStorage = new Proxy(nativeStorage, {
+                    get: function (target, property) {
+                        if (property === 'getItem') return function (key) {
+                            return /^BCubed\.(times|music|sound)$/.test(String(key))
+                                ? target.getItem(scopedKey(String(key)))
+                                : target.getItem(key);
+                        };
+                        if (property === 'setItem') return function (key, value) {
+                            if (!/^BCubed\.(times|music|sound)$/.test(String(key))) return target.setItem(key, value);
+                            var storageKey = scopedKey(String(key));
+                            var previous = target.getItem(storageKey);
+                            target.setItem(storageKey, value);
+                            if (previous !== String(value)) {
+                                window.dispatchEvent(new CustomEvent('bcubed:local-save-change', {
+                                    detail: { owner: owner(), key: String(key) }
+                                }));
+                            }
+                        };
+                        if (property === 'removeItem') return function (key) {
+                            if (!/^BCubed\.(times|music|sound)$/.test(String(key))) return target.removeItem(key);
+                            var storageKey = scopedKey(String(key));
+                            var existed = target.getItem(storageKey) !== null;
+                            target.removeItem(storageKey);
+                            if (existed) window.dispatchEvent(new CustomEvent('bcubed:local-save-change', {
+                                detail: { owner: owner(), key: String(key) }
+                            }));
+                        };
+                        if (property === 'clear') return function () {
+                            var keys = [];
+                            for (var index = 0; index < target.length; index += 1) {
+                                var key = target.key(index);
+                                if (key && key.startsWith(prefix + owner() + ':')) keys.push(key);
+                            }
+                            keys.forEach(function (key) { target.removeItem(key); });
+                        };
+                        if (property === 'key') return function (index) {
+                            var visible = [];
+                            for (var item = 0; item < target.length; item += 1) {
+                                var key = target.key(item);
+                                if (key && (!key.startsWith(prefix) || key.startsWith(prefix + owner() + ':'))) visible.push(key);
+                            }
+                            return visible[index] || null;
+                        };
+                        if (property === 'length') {
+                            var count = 0;
+                            for (var item = 0; item < target.length; item += 1) {
+                                var key = target.key(item);
+                                if (key && (!key.startsWith(prefix) || key.startsWith(prefix + owner() + ':'))) count += 1;
+                            }
+                            return count;
+                        }
+                        var value = Reflect.get(target, property, target);
+                        return typeof value === 'function' ? value.bind(target) : value;
+                    }
+                });
+                try {
+                    Object.defineProperty(window, 'localStorage', { configurable: true, value: scopedStorage });
+                    window.__OCTO_BCUBED_STORAGE_ISOLATED__ = window.localStorage === scopedStorage;
+                    window.__OCTO_BCUBED_RUNTIME_OWNER__ = owner();
+                } catch (_) {
+                    window.__OCTO_BCUBED_STORAGE_ISOLATED__ = false;
+                }
+            })();
+        </script>
         <script src="scripts/bcubed.js"></script>
+        <script src="../BehindTheScenes/hub/config.js"></script>
+        <script type="module" src="../BehindTheScenes/hub/cloud-pilot.mjs"></script>
     </body>
 </html>

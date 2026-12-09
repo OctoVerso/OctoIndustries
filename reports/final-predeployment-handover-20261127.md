@@ -56,7 +56,7 @@ Current catalog compared with `HEAD`:
 - Missing baseline IDs: 0; duplicate IDs: 0.
 - Added IDs: `brotato`, `iron-snout`, `krillion`.
 - All 36 launch paths returned HTTP success from the guarded preview and resolve to local repository launch files.
-- Baseline metadata changes are limited to added version metadata for five existing entries, explicit external/unavailable classification for Tiny Fishing, and acquisition/runtime metadata for Turball. No existing game ID was silently dropped.
+- Baseline metadata changes are limited to added version metadata for five existing entries, explicit external/unavailable classification for Tiny Fishing, and acquisition/runtime metadata for Turball. No existing game ID was silently dropped. This is a historical snapshot; current Tiny Fishing and Turball manifests remain external-only until redistribution permission is documented, and their gameplay payloads are excluded from publication. See `reports/game-acquisition-status.md` for the 2026-12-07 reconciliation.
 - Supabase record preservation was tested with sample data in isolated PostgreSQL, not against live Supabase.
 
 Do not treat this as proof of rights to redistribute every game payload. Confirm source licensing/permission before publishing new or previously imported payloads.

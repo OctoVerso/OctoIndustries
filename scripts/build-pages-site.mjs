@@ -1,4 +1,5 @@
 import { isPublicPath } from './publication-policy.mjs';
+import { addBCubedSaveBridge } from './bcubed-save-bridge.mjs';
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +24,23 @@ if (!canonicalMatch) throw new Error('The site index is missing its canonical UR
 const siteUrl = new URL(canonicalMatch[1]);
 if (!siteUrl.pathname.endsWith('/')) siteUrl.pathname += '/';
 
+const rawFunctionsUrl = (process.env.SUPABASE_FUNCTIONS_URL || process.env.SUPABASE_URL || '').trim();
+const rawAnonKey = (process.env.SUPABASE_ANON_KEY || '').trim();
+const customerCloudSync = process.env.OCTO_CUSTOMER_CLOUD_SYNC === 'true';
+// Accept the project URL, a bare host, or the full functions URL; always end up with https://<host>/functions/v1.
+const functionsUrl = rawFunctionsUrl
+  ? `${(/^https?:\/\//i.test(rawFunctionsUrl) ? rawFunctionsUrl : `https://${rawFunctionsUrl}`)
+    .replace(/\/+$/, '').replace(/\/functions\/v1$/i, '').toLowerCase()}/functions/v1`
+  : '';
+if (functionsUrl && !/^https:\/\/[a-z0-9.-]+\/functions\/v1$/.test(functionsUrl)) {
+  throw new Error('SUPABASE_FUNCTIONS_URL must look like https://<ref>.supabase.co/functions/v1');
+}
+const validAnonKey = /^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(rawAnonKey)
+  || /^sb_publishable_[A-Za-z0-9_-]+$/.test(rawAnonKey);
+if (customerCloudSync && (!functionsUrl || !validAnonKey)) {
+  throw new Error('Customer cloud sync requires a valid Supabase URL and anon or publishable key.');
+}
+
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await cp(join(root, 'index.html'), join(output, 'index.html'));
@@ -37,21 +55,29 @@ await cp(join(root, 'Octo-Industries'), join(output, 'Octo-Industries'), {
       && !/\.zip$/i.test(name);
   },
 });
+const bcubedScriptPath = join(output, 'Octo-Industries/B-Cubed/scripts/bcubed.js');
+await writeFile(bcubedScriptPath, addBCubedSaveBridge(await readFile(bcubedScriptPath, 'utf8')));
 
-const rawFunctionsUrl = (process.env.SUPABASE_FUNCTIONS_URL || process.env.SUPABASE_URL || '').trim();
-// Accept the project URL, a bare host, or the full functions URL; always end up with https://<host>/functions/v1.
-const functionsUrl = rawFunctionsUrl
-  ? `${(/^https?:\/\//i.test(rawFunctionsUrl) ? rawFunctionsUrl : `https://${rawFunctionsUrl}`)
-    .replace(/\/+$/, '').replace(/\/functions\/v1$/i, '').toLowerCase()}/functions/v1`
-  : '';
 if (functionsUrl) {
-  if (!/^https:\/\/[a-z0-9.-]+\/functions\/v1$/.test(functionsUrl)) throw new Error('SUPABASE_FUNCTIONS_URL must look like https://<ref>.supabase.co/functions/v1');
   const configPath = join(output, 'Octo-Industries/BehindTheScenes/hub/config.js');
   const config = await readFile(configPath, 'utf8');
   const updated = config.replace(/functionsUrl:\s*(?:isLocalPreview\s*\?\s*'[^']*'\s*:\s*)?'[^']*'/, `functionsUrl: '${functionsUrl}'`);
   if (updated === config && !config.includes(functionsUrl)) throw new Error('Could not set functionsUrl in config.js.');
   await writeFile(configPath, updated);
 }
+
+const configPath = join(output, 'Octo-Industries/BehindTheScenes/hub/config.js');
+const config = await readFile(configPath, 'utf8');
+const supabaseUrl = functionsUrl.replace(/\/functions\/v1$/, '');
+const anonKey = rawAnonKey.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+const updatedConfig = config
+  .replace(/supabaseUrl:\s*'[^']*'/, `supabaseUrl: '${supabaseUrl}'`)
+  .replace(/anonKey:\s*'[^']*'/, `anonKey: '${anonKey}'`)
+  .replace(/customerCloudSync:\s*(?:true|false)/, `customerCloudSync: ${customerCloudSync ? 'true' : 'false'}`);
+if (updatedConfig === config && !config.includes(supabaseUrl)) {
+  throw new Error('Could not set customer-auth configuration in config.js.');
+}
+await writeFile(configPath, updatedConfig);
 
 // Short admin URL: <site>/admin/ forwards to the admin dashboard.
 await mkdir(join(output, 'admin'), { recursive: true });

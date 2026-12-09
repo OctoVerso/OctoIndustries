@@ -23,6 +23,9 @@
   const homeButtonUrl = new URL('home-button.png', scriptUrl).href;
   const watermarkUrl = new URL('watermark-logo.png', scriptUrl).href;
   const hubUrl = new URL('../../index.html#home', scriptUrl).href;
+  const accountUrl = new URL('../../index.html#/account', scriptUrl).href;
+  const accountModuleUrl = new URL('../BehindTheScenes/hub/account-widget.mjs', scriptUrl).href;
+  const accountConfigUrl = new URL('../BehindTheScenes/hub/config.js', scriptUrl).href;
 
   function readPosition(value, fallback, settingName) {
     if (corners.has(value) || (settingName === 'watermarkPosition' && value === 'none')) {
@@ -53,8 +56,10 @@
 
   const existingBrand = document.body.querySelector('.octo-game-brand');
   const existingWatermark = document.body.querySelector('.octo-game-watermark');
+  const existingAccountEntry = document.body.querySelector('.octo-account-entry');
   if (existingBrand) existingBrand.remove();
   if (existingWatermark) existingWatermark.remove();
+  if (existingAccountEntry) existingAccountEntry.remove();
 
   const badge = document.createElement('a');
   badge.className = 'octo-game-brand';
@@ -76,6 +81,30 @@
   watermark.setAttribute('aria-hidden', 'true');
   watermark.draggable = false;
   watermark.loading = 'eager';
+
+  const accountEntry = document.createElement('a');
+  accountEntry.className = 'octo-account-entry';
+  accountEntry.id = 'octo-account-entry';
+  accountEntry.href = accountUrl;
+  accountEntry.setAttribute('aria-label', 'Sign in to Octo Industries');
+  accountEntry.innerHTML = '<span class="octo-account-avatar" data-account-avatar hidden aria-hidden="true"></span><span data-account-label>Sign in</span>';
+  accountEntry.title = 'Open your Octo Industries account';
+
+  function loadAccountWidget() {
+    import(accountModuleUrl).catch(() => {
+      accountEntry.dataset.signedIn = 'unknown';
+    });
+  }
+
+  if (window.OCTO_CONFIG) {
+    loadAccountWidget();
+  } else {
+    const configScript = document.createElement('script');
+    configScript.src = accountConfigUrl;
+    configScript.onload = loadAccountWidget;
+    configScript.onerror = () => { accountEntry.dataset.signedIn = 'unavailable'; };
+    document.head.append(configScript);
+  }
 
   let drag;
   let suppressClick = false;
@@ -241,7 +270,7 @@
   });
 
   document.body.dataset.octoBrandingOverlayInstalled = 'true';
-  document.body.append(badge);
+  document.body.append(badge, accountEntry);
   if (document.body.dataset.octoWatermarkCorner !== 'none') {
     document.body.append(watermark);
   }

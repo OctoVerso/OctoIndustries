@@ -71,7 +71,7 @@ test('the generated main registry includes every importable game folder with com
     assert.ok(['local-payload', 'local-wrapper', 'external-only', 'unverified'].includes(game.acquisitionStatus), `${game.title} has acquisition classification`);
     assert.ok(['local', 'external-required', 'unverified'].includes(game.runtimeStatus), `${game.title} has runtime classification`);
     assert.ok(['not-required', 'optional', 'required', 'unverified'].includes(game.networkDependency), `${game.title} has dependency classification`);
-    assert.ok(game.saveLevel === null || (Number.isInteger(game.saveLevel) && game.saveLevel >= 0 && game.saveLevel <= 3), `${game.title} has save level classification`);
+    assert.ok(game.saveLevel === null || (Number.isInteger(game.saveLevel) && game.saveLevel >= 0 && game.saveLevel <= 5), `${game.title} has save level classification`);
     assert.ok(['game-managed', 'hub-adapter', 'unsupported', 'unverified'].includes(game.saveStatus), `${game.title} has save classification`);
     assert.ok(['verified', 'partial', 'not-run', 'unverified'].includes(game.testStatus), `${game.title} has test classification`);
 
@@ -96,11 +96,11 @@ test('the generated main registry includes every importable game folder with com
   }
 
   const tinyFishing = catalog.find((game) => game.id === 'tiny-fishing');
-  assert.equal(tinyFishing?.acquisitionStatus, 'local-payload');
-  assert.equal(tinyFishing?.runtimeStatus, 'local');
-  assert.equal(tinyFishing?.networkDependency, 'not-required');
-  assert.ok(await isFile(resolve(collection, 'Tiny-Fishing/html5game/TinyFishing.js')));
-  assert.ok(await isFile(resolve(collection, 'Tiny-Fishing/html5game/TinyFishing_texture_0.png')));
+  assert.equal(tinyFishing?.acquisitionStatus, 'external-only');
+  assert.equal(tinyFishing?.runtimeStatus, 'external-required');
+  assert.equal(tinyFishing?.networkDependency, 'required');
+  assert.equal(tinyFishing?.saveStatus, 'unsupported');
+  assert.match(tinyFishing?.banner || '', /^\/Octo-Industries\/branding\/fallback-banner\.svg\?v=[a-f\d]{16}$/);
   const brotato = catalog.find((game) => game.id === 'brotato');
   assert.equal(brotato?.acquisitionStatus, 'local-payload');
   assert.equal(brotato?.runtimeStatus, 'local');
@@ -109,7 +109,11 @@ test('the generated main registry includes every importable game folder with com
   assert.ok(await isFile(resolve(collection, 'Brotato/payload/index.pck.part1')));
   assert.ok(await isFile(resolve(collection, 'Brotato/payload/index.wasm.part1')));
   assert.ok(await isFile(resolve(collection, 'Brotato/LICENSE.coi-serviceworker.txt')));
-  assert.equal(catalog.find((game) => game.id === 'turball')?.networkDependency, 'required');
+  const turball = catalog.find((game) => game.id === 'turball');
+  assert.equal(turball?.acquisitionStatus, 'external-only');
+  assert.equal(turball?.runtimeStatus, 'external-required');
+  assert.equal(turball?.networkDependency, 'required');
+  assert.equal(turball?.saveStatus, 'unsupported');
   assert.equal(catalog.find((game) => game.id === 'pvz2-gardendless')?.saveLevel, 3);
 
   const ironSnout = catalog.find((game) => game.id === 'iron-snout');

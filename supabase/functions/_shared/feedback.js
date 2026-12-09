@@ -21,8 +21,6 @@ const deviceTextLimits = {
   model: 120,
   osVersion: 100,
   firmwareVersion: 100,
-  assetTag: 100,
-  serialNumber: 120,
   browserVersion: 100,
   octoVersion: 100,
   language: 100,
@@ -102,8 +100,6 @@ export function validateFeedbackSubmission(body, games) {
     addChoice('operatingSystem', input.sources?.operatingSystem === 'browser-detected' ? 'browser-detected' : 'user-entered');
     addText('osVersion', input.sources?.osVersion === 'browser-detected' ? 'browser-detected' : 'user-entered');
     addText('firmwareVersion');
-    addText('assetTag');
-    addText('serialNumber');
     addChoice('verificationStatus');
     if (!deviceInfo.verificationStatus) {
       throw Object.assign(new Error('Choose a verification status for the device.'), { status: 400 });

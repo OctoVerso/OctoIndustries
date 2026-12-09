@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { completeBcubeLevel, waitForBcubeRuntime } from './bcubed-gameplay.mjs';
 
 const catalogSource = await readFile(new URL('../Octo-Industries/BehindTheScenes/hub/catalog.js', import.meta.url), 'utf8');
 const catalogMatch = /^window\.OCTO_GAMES = Object\.freeze\(([\s\S]*)\);\s*$/.exec(catalogSource);
@@ -31,6 +32,317 @@ test('homepage loads with catalog content and no loading placeholders', async ({
     && !message.includes('Unknown API path')
   )).toEqual([]);
   expect(failedRequests).toEqual([]);
+});
+
+test('customer account dialog keeps cloud sync disabled by default', async ({ page }) => {
+  await page.route('**/functions/v1/catalog', (route) => route.fulfill({ json: generatedCatalog }));
+  await page.route('**/functions/v1/roadmap', (route) => route.fulfill({ json: [] }));
+  await page.goto('/');
+  if (await page.locator('#menu-toggle').isVisible()) await page.locator('#menu-toggle').click();
+  await page.locator('#account-open').click();
+  await expect(page.locator('#account-dialog')).toBeVisible();
+  await expect(page.locator('#account-email-input')).toBeVisible();
+  await expect(page.locator('#account-status')).toContainText(/not configured|disabled|Cloud/i);
+});
+
+test('B-Cubed native saves remain isolated when customer accounts change', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (window.top !== window) return;
+    const legacy = new Array(30).fill(-1);
+    legacy[4] = 33;
+    localStorage.setItem('BCubed.times', JSON.stringify(legacy));
+  });
+  await page.goto('/Octo-Industries/B-Cubed/');
+  await expect.poll(() => page.evaluate(() => window.__OCTO_BCUBED_STORAGE_ISOLATED__)).toBe(true);
+  await waitForBcubeRuntime(page);
+
+  const result = await page.evaluate(async () => {
+    function setAccount(id) {
+      localStorage.setItem('octo-industries.customer-session', JSON.stringify({
+        accessToken: `simulated-${id}`,
+        refreshToken: `simulated-refresh-${id}`,
+        user: { id },
+      }));
+    }
+    function times(level, value) {
+      const progress = new Array(30).fill(-1);
+      progress[level] = value;
+      return JSON.stringify(progress);
+    }
+
+    let saveChanges = 0;
+    window.addEventListener('bcubed:local-save-change', () => { saveChanges += 1; });
+    setAccount('account-a');
+    localStorage.setItem('BCubed.times', times(0, 12));
+    localStorage.setItem('BCubed.times', times(0, 12));
+    setAccount('account-b');
+    localStorage.setItem('BCubed.times', times(1, 8));
+    setAccount('account-a');
+    const accountA = JSON.parse(localStorage.getItem('BCubed.times'));
+    setAccount('account-b');
+    const accountB = JSON.parse(localStorage.getItem('BCubed.times'));
+    localStorage.removeItem('octo-industries.customer-session');
+    const guest = JSON.parse(localStorage.getItem('BCubed.times'));
+    const rawStorageFrame = document.createElement('iframe');
+    rawStorageFrame.src = '/Octo-Industries/branding/favicon.svg';
+    document.body.append(rawStorageFrame);
+    await new Promise((resolve) => rawStorageFrame.addEventListener('load', resolve, { once: true }));
+    const nativeStorage = rawStorageFrame.contentWindow.localStorage;
+    const rawKeys = Array.from({ length: nativeStorage.length }, (_, index) => nativeStorage.key(index));
+    const unscopedSave = nativeStorage.getItem('BCubed.times');
+    rawStorageFrame.remove();
+
+    return {
+      accountA: [accountA[0], accountA[1]],
+      accountB: [accountB[0], accountB[1]],
+      guest: [guest[0], guest[4]],
+      unscopedSave,
+      isolatedKeys: rawKeys
+        .filter((key) => key?.startsWith('octo.bcubed.save:account:')),
+      saveChanges,
+      nativeProgressLoaded: window.OctoBCubedSave?.capture()?.[4],
+    };
+  });
+
+  expect(result.accountA).toEqual([12, -1]);
+  expect(result.accountB).toEqual([-1, 8]);
+  expect(result.guest).toEqual([-1, 33]);
+  expect(result.unscopedSave).toBeNull();
+  expect(result.isolatedKeys).toEqual(expect.arrayContaining([
+    expect.stringContaining('account:account-a:BCubed.times'),
+    expect.stringContaining('account:account-b:BCubed.times'),
+  ]));
+  expect(result.saveChanges).toBe(2);
+  expect(result.nativeProgressLoaded).toBe(33);
+});
+
+test('B-Cubed tabs reload the shared session without exposing the prior account save', async ({ page }) => {
+  const saves = {
+    'account-a': { format: 'b-cubed-save', times: [12, ...new Array(29).fill(-1)] },
+    'account-b': { format: 'b-cubed-save', times: [-1, 8, ...new Array(28).fill(-1)] },
+  };
+  await page.context().route('https://mock-two-tab-saves.test/**', async (route) => {
+    const url = new URL(route.request().url());
+    const token = route.request().headers().authorization || '';
+    const accountId = token.includes('account-b-token') ? 'account-b' : 'account-a';
+    if (url.pathname === '/auth/v1/user') {
+      return route.fulfill({ json: { id: accountId, email: `${accountId}@example.test` } });
+    }
+    if (url.pathname === '/rest/v1/player_game_saves') {
+      return route.fulfill({ json: [{ payload: saves[accountId], revision: 1 }] });
+    }
+    if (url.pathname === '/rest/v1/rpc/merge_player_save') {
+      const request = route.request().postDataJSON();
+      saves[accountId] = request.p_payload;
+      return route.fulfill({ json: { payload: request.p_payload, revision: 1 } });
+    }
+    return route.fulfill({ status: 404, json: { message: 'Unexpected two-tab test request.' } });
+  });
+  await page.addInitScript(() => {
+    if (window.top !== window) return;
+    localStorage.setItem('octo-industries.customer-session', JSON.stringify({
+      accessToken: 'account-a-token',
+      refreshToken: 'account-a-refresh',
+      expiresAt: Date.now() + 600_000,
+      user: { id: 'account-a' },
+    }));
+    window.OCTO_CONFIG = {
+      supabaseUrl: 'https://mock-two-tab-saves.test',
+      anonKey: 'mock-public-key',
+      customerCloudSync: true,
+      functionsUrl: '',
+    };
+  });
+  await page.goto('/Octo-Industries/B-Cubed/');
+  await waitForBcubeRuntime(page);
+  await expect.poll(() => page.evaluate(() => window.OctoBCubedSave?.capture()?.[0])).toBe(12);
+
+  const secondTab = await page.context().newPage();
+  await secondTab.addInitScript(() => {
+    if (window.top !== window) return;
+    localStorage.setItem('octo-industries.customer-session', JSON.stringify({
+      accessToken: 'account-b-token',
+      refreshToken: 'account-b-refresh',
+      expiresAt: Date.now() + 600_000,
+      user: { id: 'account-b' },
+    }));
+    window.OCTO_CONFIG = {
+      supabaseUrl: 'https://mock-two-tab-saves.test',
+      anonKey: 'mock-public-key',
+      customerCloudSync: true,
+      functionsUrl: '',
+    };
+  });
+  await secondTab.goto('/Octo-Industries/B-Cubed/');
+  await waitForBcubeRuntime(secondTab);
+  await expect.poll(() => secondTab.evaluate(() => window.OctoBCubedSave?.capture()?.[1])).toBe(8);
+  await expect.poll(() => page.evaluate(() => window.OctoBCubedSave?.capture()?.[1])).toBe(8);
+
+  const accountASave = await page.evaluate(() => JSON.parse(
+    localStorage.getItem('octo.bcubed.save:account:account-a:BCubed.times'),
+  ));
+  expect(accountASave[0]).toBe(12);
+  expect(accountASave[1]).toBe(-1);
+  expect(await page.evaluate(() => window.OctoBCubedSave.capture()[0])).toBe(-1);
+  await secondTab.close();
+});
+
+test('mocked B-Cubed sync requires guest import consent and suppresses restore feedback', async ({ page }) => {
+  const uploaded = [];
+  let cloudPayload = null;
+  let guestImportPrompted = false;
+  page.on('dialog', async (dialog) => {
+    guestImportPrompted = dialog.type() === 'confirm';
+    await dialog.dismiss();
+  });
+  await page.addInitScript(() => {
+    localStorage.setItem('octo-industries.customer-session', JSON.stringify({
+      accessToken: 'mock-access',
+      refreshToken: 'mock-refresh',
+      expiresAt: Date.now() + 600_000,
+      user: { id: 'mock-account' },
+    }));
+    localStorage.setItem('octo.bcubed.snapshot:guest', JSON.stringify({
+      format: 'b-cubed-save',
+      times: [99, ...new Array(29).fill(-1)],
+    }));
+    window.OCTO_CONFIG = {
+      supabaseUrl: 'https://mock-customer-auth.test',
+      anonKey: 'mock-public-key',
+      customerCloudSync: true,
+      functionsUrl: '',
+    };
+  });
+  await page.route('https://mock-customer-auth.test/**', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === '/auth/v1/user') {
+      return route.fulfill({ json: { id: 'mock-account', email: 'mock@example.test' } });
+    }
+    if (url.pathname === '/rest/v1/player_game_saves') {
+      return route.fulfill({ json: cloudPayload ? [{ payload: cloudPayload, revision: 1 }] : [] });
+    }
+    if (url.pathname === '/rest/v1/rpc/merge_player_save') {
+      const request = route.request().postDataJSON();
+      uploaded.push(request.p_payload);
+      cloudPayload = request.p_payload;
+      return route.fulfill({ json: { payload: request.p_payload, revision: 1 } });
+    }
+    return route.fulfill({ status: 404, json: { message: 'Unexpected local test request.' } });
+  });
+
+  await page.goto('/Octo-Industries/B-Cubed/');
+  await expect.poll(() => guestImportPrompted).toBe(true);
+  await page.waitForTimeout(500);
+  expect(uploaded).toHaveLength(0);
+
+  await completeBcubeLevel(page);
+  await expect.poll(() => uploaded.length).toBe(1);
+  await page.waitForTimeout(900);
+  expect(uploaded).toHaveLength(1);
+  expect(uploaded[0].times[0]).toBeGreaterThanOrEqual(0);
+
+  await page.evaluate(async () => {
+    const frame = document.createElement('iframe');
+    frame.src = '/Octo-Industries/branding/favicon.svg';
+    document.body.append(frame);
+    await new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
+    const nativeStorage = frame.contentWindow.localStorage;
+    nativeStorage.removeItem('octo.bcubed.save:account:mock-account:BCubed.times');
+    nativeStorage.removeItem('octo.bcubed.snapshot:account:mock-account');
+    frame.remove();
+  });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.OctoBCubedSave?.capture()?.[0])).toBe(uploaded[0].times[0]);
+  await page.waitForTimeout(900);
+  expect(uploaded).toHaveLength(1);
+});
+
+test('IndexedDB save queue survives a reload and retries the same operation', async ({ page }) => {
+  const attempts = [];
+  let online = false;
+  await page.addInitScript(() => {
+    localStorage.setItem('octo-industries.customer-session', JSON.stringify({
+      accessToken: 'offline-test-access',
+      refreshToken: 'offline-test-refresh',
+      expiresAt: Date.now() + 600_000,
+      user: { id: 'offline-test-account' },
+    }));
+    window.OCTO_CONFIG = {
+      supabaseUrl: 'https://mock-offline-save.test',
+      anonKey: 'mock-public-key',
+      customerCloudSync: true,
+      functionsUrl: '',
+    };
+  });
+  await page.route('https://mock-offline-save.test/**', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === '/auth/v1/user') {
+      return route.fulfill({ json: { id: 'offline-test-account', email: 'offline@example.test' } });
+    }
+    if (url.pathname === '/rest/v1/player_game_saves') return route.fulfill({ json: [] });
+    if (url.pathname === '/rest/v1/rpc/merge_player_save') {
+      const request = route.request().postDataJSON();
+      attempts.push(request);
+      if (!online) return route.fulfill({ status: 503, json: { message: 'Simulated network interruption.' } });
+      return route.fulfill({ json: { payload: request.p_payload, revision: 1 } });
+    }
+    return route.fulfill({ status: 404, json: { message: 'Unexpected offline test request.' } });
+  });
+
+  async function queuedOperations() {
+    return page.evaluate(() => new Promise((resolve, reject) => {
+      const request = indexedDB.open('octo-industries-cloud-queue', 1);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const transaction = request.result.transaction('operations', 'readonly');
+        const entries = transaction.objectStore('operations').getAll();
+        entries.onsuccess = () => resolve(entries.result);
+        entries.onerror = () => reject(entries.error);
+      };
+    }));
+  }
+
+  await page.goto('/Octo-Industries/B-Cubed/');
+  await completeBcubeLevel(page);
+  await expect(page.locator('#octo-cloud-save-status')).toContainText('pending', { timeout: 15_000 });
+  await expect.poll(() => attempts.length).toBe(1);
+  const originalOperationId = attempts[0].p_operation_id;
+  expect((await queuedOperations()).some((entry) => entry.operationId === originalOperationId)).toBe(true);
+
+  await page.reload();
+  await expect(page.locator('#octo-cloud-save-status')).toContainText('pending', { timeout: 15_000 });
+  expect((await queuedOperations()).some((entry) => entry.operationId === originalOperationId)).toBe(true);
+
+  online = true;
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect.poll(async () => (await queuedOperations()).length).toBe(0);
+  expect(attempts.filter((entry) => entry.p_operation_id === originalOperationId).length).toBeGreaterThanOrEqual(2);
+});
+
+test('external-only games are labeled unavailable and never load external game pages', async ({ page }) => {
+  const unavailableGames = generatedCatalog.filter((game) => ['tiny-fishing', 'krillion', 'turball'].includes(game.id));
+  const externalRequests = [];
+  expect(unavailableGames).toHaveLength(3);
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (!['127.0.0.1', 'localhost'].includes(url.hostname) && !['data:', 'blob:'].includes(url.protocol)) {
+      externalRequests.push(url.href);
+    }
+  });
+  await page.route('**/functions/v1/catalog', (route) => route.fulfill({ json: unavailableGames }));
+  await page.route('**/functions/v1/roadmap', (route) => route.fulfill({ json: [] }));
+
+  for (const game of unavailableGames) {
+    await page.goto('/#games');
+    const card = page.locator(`#game-grid .game-card[data-game-id="${game.id}"]`);
+    await expect(card.locator('.art-live')).toContainText('UNAVAILABLE');
+    await expect(card.locator('.play-link')).toHaveText(/INFO/);
+    await expect(card.locator('[data-launch-id]')).toHaveCount(0);
+    await card.locator('.play-link').click();
+    await expect(page.locator('body')).toContainText(/GAME UNAVAILABLE|not playable yet/i);
+    await expect(page.locator('iframe')).toHaveCount(0);
+  }
+  expect(externalRequests).toEqual([]);
 });
 
 test('public hub only renders games returned by the published catalog', async ({ page }) => {

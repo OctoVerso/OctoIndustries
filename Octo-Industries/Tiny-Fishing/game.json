@@ -2,22 +2,22 @@
   "id": "tiny-fishing",
   "addedAt": "2026-10-06T12:00:00.000Z",
   "title": "Tiny Fishing",
-  "description": "Cast your line, catch fish, and upgrade your gear. The game and required assets are hosted locally.",
+  "description": "Not playable yet: an authorized game package is not available for local publication.",
   "category": "Arcade",
   "tags": ["fishing", "casual", "idle"],
-  "acquisitionStatus": "local-payload",
-  "runtimeStatus": "local",
-  "networkDependency": "not-required",
+  "acquisitionStatus": "external-only",
+  "runtimeStatus": "external-required",
+  "networkDependency": "required",
   "saveLevel": 0,
   "saveStatus": "unsupported",
-  "testStatus": "partial",
+  "testStatus": "not-run",
   "acquisitionEvidence": [
-    "Local HTML5 game payload captured from the Tiny Fishing game page supplied by the user.",
-    "Poki SDK, ads, and GameAnalytics telemetry are replaced with local no-network compatibility code."
+    "Redistribution authorization for the locally stored game package is not documented.",
+    "The launch page remains unavailable without redirecting; gameplay files are excluded from public output pending rights confirmation."
   ],
   "sourceUrl": "https://poki.com/en/g/tiny-fishing",
   "launch": "index.html",
-  "thumbnail": "hub-banner-source.png",
-  "bannerSource": "hub-banner-source.png",
+  "thumbnail": "../branding/fallback-banner.svg",
+  "bannerSource": "../branding/fallback-banner.svg",
   "bannerFit": "contain"
 }

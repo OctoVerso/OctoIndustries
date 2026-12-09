@@ -34,6 +34,7 @@ export function getRouteTitle(pathname = '/') {
     '/about': 'About Octo Industries',
     '/contact': 'Contact Me | Octo Industries',
     '/inquiries': 'Inquiries | Octo Industries',
+    '/account': 'Your Octo Account | Octo Industries',
     '/admin': 'Admin Dashboard | Octo Industries',
   };
 

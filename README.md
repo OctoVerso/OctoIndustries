@@ -49,7 +49,7 @@ Add a game directory directly beneath `Octo-Industries/` with an `index.html`; t
 - `Octo-Industries/Ragdoll-Archers/` — Unity WebGL archery game.
 - `Octo-Industries/Ragdoll-Drop/` — locally hosted original Unity WebGL physics game.
 - `Octo-Industries/Stickman-Hook/` — browser-based swinging platform game.
-- `Octo-Industries/Tiny-Fishing/` — local placeholder; the authorized game package is not yet available in the repository.
+- `Octo-Industries/Tiny-Fishing/` — unavailable until redistribution permission is documented; local gameplay assets are excluded from the site build.
 - `Octo-Industries/Toss-The-Turtle/` — Flash game launched locally by the bundled Ruffle player.
 - `Octo-Industries/GTA-3/` — locally hosted Grand Theft Auto III WebAssembly port.
 - `Octo-Industries/GTA-Vice-City/` — locally hosted Grand Theft Auto: Vice City WebAssembly port.
@@ -83,7 +83,7 @@ Limits: GitHub Pages cannot set per-file response headers, so games that require
 
 ## Isolated admin staging preview
 
-Run `npm run dev:preview` with Docker available. It starts Postgres 16, applies the repository migrations to that local database, seeds the current 36-game catalog plus sample inquiries, roadmap items, acquisition requests, jobs, and a pending proposal, then serves the site and real admin function handlers on port 8080. All database records and admin sessions are local. The preview does not read `supabase/.env.local`, contact production Supabase, deploy functions, send emails, or open GitHub pull requests. Missing provider credentials leave AI and GitHub-backed actions unavailable rather than simulating success.
+Run `npm run dev:preview` with Docker available. It starts Postgres 16, applies pending repository migrations transactionally, and records them in a local ledger so restarts do not replay them. Existing local volumes without a ledger are adopted only where schema checks confirm migration effects. It seeds the current 37-game catalog plus sample inquiries, roadmap items, acquisition requests, jobs, and a pending proposal, then serves the site and real admin function handlers on port 8080. All database records and admin sessions are local. The preview does not read `supabase/.env.local`, contact production Supabase, deploy functions, send emails, or open GitHub pull requests. Missing provider credentials leave AI and GitHub-backed actions unavailable rather than simulating success.
 
 Open `/Octo-Industries/BehindTheScenes/admin/` on the forwarded port 8080. In Codespaces, keep the forwarded port **Private**; the admin uses a same-origin API proxy, while the database and function bridge ports remain loopback-only. Get the local-only test password (and sample ticket access token) with `npm run dev:preview:credentials`; there is no username. Secrets are generated into ignored `supabase/.env.preview.local`, never served to the browser or included in the Pages build. The local database volume persists when the server stops; after stopping the preview with Ctrl+C, `npm run dev:preview:reset` removes only the named local preview database, containers, and ignored config.
 

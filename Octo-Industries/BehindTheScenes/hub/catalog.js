@@ -101,12 +101,12 @@ window.OCTO_GAMES = Object.freeze([
     "thumbnail": "/Octo-Industries/B-Cubed/hub-banner.svg?v=a7a9f306a6fae2bc",
     "accent": "#65e6e3",
     "saveLevel": 3,
+    "acquisitionStatus": "local-payload",
+    "runtimeStatus": "local",
+    "networkDependency": "not-required",
+    "saveStatus": "hub-adapter",
+    "testStatus": "partial",
     "sourceUrl": "https://ubgforschool.gitlab.io/game/b-cubed.html",
-    "acquisitionStatus": "unverified",
-    "runtimeStatus": "unverified",
-    "networkDependency": "unverified",
-    "saveStatus": "unverified",
-    "testStatus": "unverified",
     "acquisitionEvidence": [],
     "sourceFile": "Octo-Industries/B-Cubed/game.json",
     "banner": "/Octo-Industries/B-Cubed/hub-banner.svg?v=a7a9f306a6fae2bc",
@@ -178,6 +178,40 @@ window.OCTO_GAMES = Object.freeze([
     "screenshots": [
       "/Octo-Industries/Ballistic/screenshots/01-gameplay.png?v=2227d21ce71b7c72"
     ]
+  },
+  {
+    "id": "bitlife",
+    "addedAt": "2026-12-09T07:06:16.669Z",
+    "title": "BitLife - Life Simulator",
+    "description": "Make choices and guide a character through every stage of life.",
+    "version": "1.0",
+    "category": "Simulation",
+    "tags": [
+      "simulation",
+      "life",
+      "choices",
+      "text"
+    ],
+    "launch": "/Octo-Industries/BitLife/index.html",
+    "thumbnail": "/Octo-Industries/BitLife/hub-banner.svg?v=0dd9ebc080c4299d",
+    "accent": "#231f20",
+    "saveLevel": 4,
+    "acquisitionStatus": "local-payload",
+    "runtimeStatus": "local",
+    "networkDependency": "not-required",
+    "saveStatus": "game-managed",
+    "testStatus": "partial",
+    "acquisitionEvidence": [
+      "Unity 2019.4.21f1 WebGL build downloaded from the supplied source host.",
+      "Build manifest and Unity data, framework, and WebAssembly files are stored locally."
+    ],
+    "sourceUrl": "https://bitlifeonline.bitbucket.io/",
+    "sourceFile": "Octo-Industries/BitLife/game.json",
+    "banner": "/Octo-Industries/BitLife/hub-banner.svg?v=0dd9ebc080c4299d",
+    "screenshots": [
+      "/Octo-Industries/BitLife/screenshots/01-gameplay.png?v=4928a65e970287f9"
+    ],
+    "featured": false
   },
   {
     "id": "block-blast",
@@ -382,11 +416,11 @@ window.OCTO_GAMES = Object.freeze([
       "multiplayer"
     ],
     "acquisitionStatus": "local-wrapper",
-    "runtimeStatus": "unverified",
-    "networkDependency": "unverified",
+    "runtimeStatus": "local",
+    "networkDependency": "optional",
     "saveLevel": null,
-    "saveStatus": "unverified",
-    "testStatus": "not-run",
+    "saveStatus": "game-managed",
+    "testStatus": "partial",
     "acquisitionEvidence": [
       "ARTIFACT-VERIFICATION.md"
     ],
@@ -652,8 +686,8 @@ window.OCTO_GAMES = Object.freeze([
     "launch": "/Octo-Industries/Krillion/index.html",
     "version": "1.0.0",
     "sourceFile": "Octo-Industries/Krillion/game.json",
-    "banner": "/Octo-Industries/Krillion/hub-banner.svg?v=f5e8460496e40edf",
-    "thumbnail": "/Octo-Industries/Krillion/hub-banner.svg?v=f5e8460496e40edf",
+    "banner": "/Octo-Industries/branding/fallback-banner.svg?v=a59f8a27f1448614",
+    "thumbnail": "/Octo-Industries/branding/fallback-banner.svg?v=a59f8a27f1448614",
     "screenshots": [],
     "featured": false
   },
@@ -992,29 +1026,29 @@ window.OCTO_GAMES = Object.freeze([
     "id": "tiny-fishing",
     "addedAt": "2026-10-06T12:00:00.000Z",
     "title": "Tiny Fishing",
-    "description": "Cast your line, catch fish, and upgrade your gear. The game and required assets are hosted locally.",
+    "description": "Not playable yet: an authorized game package is not available for local publication.",
     "category": "Arcade",
     "tags": [
       "fishing",
       "casual",
       "idle"
     ],
-    "acquisitionStatus": "local-payload",
-    "runtimeStatus": "local",
-    "networkDependency": "not-required",
+    "acquisitionStatus": "external-only",
+    "runtimeStatus": "external-required",
+    "networkDependency": "required",
     "saveLevel": 0,
     "saveStatus": "unsupported",
-    "testStatus": "partial",
+    "testStatus": "not-run",
     "acquisitionEvidence": [
-      "Local HTML5 game payload captured from the Tiny Fishing game page supplied by the user.",
-      "Poki SDK, ads, and GameAnalytics telemetry are replaced with local no-network compatibility code."
+      "Redistribution authorization for the locally stored game package is not documented.",
+      "The launch page remains unavailable without redirecting; gameplay files are excluded from public output pending rights confirmation."
     ],
     "sourceUrl": "https://poki.com/en/g/tiny-fishing",
     "launch": "/Octo-Industries/Tiny-Fishing/index.html",
-    "thumbnail": "/Octo-Industries/Tiny-Fishing/hub-banner.svg?v=1b4d0c697e26b6d8",
+    "thumbnail": "/Octo-Industries/branding/fallback-banner.svg?v=a59f8a27f1448614",
     "version": "1.0.0",
     "sourceFile": "Octo-Industries/Tiny-Fishing/game.json",
-    "banner": "/Octo-Industries/Tiny-Fishing/hub-banner.svg?v=1b4d0c697e26b6d8",
+    "banner": "/Octo-Industries/branding/fallback-banner.svg?v=a59f8a27f1448614",
     "screenshots": [],
     "featured": false
   },
@@ -1048,7 +1082,7 @@ window.OCTO_GAMES = Object.freeze([
   {
     "id": "turball",
     "title": "Turball",
-    "description": "Drive, boost, and score in a 3D car-soccer arena with bot matches and free play.",
+    "description": "Not playable yet: an authorized game package is not available for local publication.",
     "version": "8016d11bcb58-44956691996-1",
     "addedAt": "2026-10-21T10:34:00.000Z",
     "category": "Sports",
@@ -1060,21 +1094,22 @@ window.OCTO_GAMES = Object.freeze([
       "casual"
     ],
     "launch": "/Octo-Industries/Turball/index.html",
-    "thumbnail": "/Octo-Industries/Turball/hub-banner.svg?v=94c9690193a82022",
+    "thumbnail": "/Octo-Industries/branding/fallback-banner.svg?v=a59f8a27f1448614",
     "featured": false,
     "offlineReady": false,
-    "acquisitionStatus": "local-payload",
-    "runtimeStatus": "local",
+    "acquisitionStatus": "external-only",
+    "runtimeStatus": "external-required",
     "networkDependency": "required",
     "saveLevel": 0,
     "saveStatus": "unsupported",
     "testStatus": "not-run",
     "acquisitionEvidence": [
-      "Gameplay frontend and assets are served from this repository; api.turball.io is used as the game's backend."
+      "The repository contains a capture of the official web build, but redistribution authorization is not documented.",
+      "The launch page remains unavailable without redirecting; gameplay files and telemetry integrations are excluded from public output pending rights and dependency review."
     ],
     "sourceUrl": "https://turball.io/casual",
     "sourceFile": "Octo-Industries/Turball/game.json",
-    "banner": "/Octo-Industries/Turball/hub-banner.svg?v=94c9690193a82022",
+    "banner": "/Octo-Industries/branding/fallback-banner.svg?v=a59f8a27f1448614",
     "screenshots": []
   },
   {

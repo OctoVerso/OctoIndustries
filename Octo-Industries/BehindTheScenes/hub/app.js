@@ -2,6 +2,9 @@ import { getRouteTitle, normalizeHubRoute } from './route-utils.js';
 import { gameCategories, mergeGameCatalog, rankTrendingGames } from './catalog-utils.mjs';
 import { createPersistence } from './persistence.mjs';
 import { compareRegistryIntegrity } from './registry-integrity.mjs';
+import { getOctoAccount } from './customer-account.mjs';
+import { listCustomerGameAdapters } from './customer-game-adapters.mjs';
+import { createCloudSaveService } from './cloud-saves.mjs';
 
 const normalizeGame = (game) => ({
   ...game,
@@ -14,6 +17,19 @@ const generatedCatalog = Array.isArray(window.OCTO_GAMES) ? window.OCTO_GAMES : 
 let games = [];
 let publicCatalogState = 'loading';
 const hubPersistence = createPersistence({ windowRef: window });
+const octoConfigForAuth = window.OCTO_CONFIG;
+const customerAuth = getOctoAccount(octoConfigForAuth, {
+  storage: window.localStorage,
+  fetchImpl: window.fetch.bind(window),
+  windowRef: window,
+});
+const cloudSaves = octoConfigForAuth.customerCloudSync
+  ? createCloudSaveService(octoConfigForAuth, customerAuth, {
+      storage: window.localStorage,
+      fetchImpl: window.fetch.bind(window),
+      cryptoObject: window.crypto,
+    })
+  : null;
 console.info('[Octo Industries] Generated catalog metadata loaded.', { totalGames: generatedCatalog.length });
 if (!generatedCatalog.length) console.error('[Octo Industries] The generated catalog is missing or empty.');
 let byId = new Map(games.map((game) => [game.id, game]));
@@ -38,6 +54,8 @@ let searchTimer;
 let activeGallery;
 let galleryIndex = 0;
 let galleryTrigger = null;
+let accountPageRenderGeneration = 0;
+let accountSessionResolved = false;
 let gameInteractionsBound = false;
 let detailRenderToken = 0;
 const octoConfig = window.OCTO_CONFIG;
@@ -103,6 +121,7 @@ function categories() {
 }
 
 function gameCard(game, index, localPlayCount = null) {
+  const launch = gameLaunchState(game);
   const tags = [game.category, ...(game.tags || [])].filter((tag, position, list) => list.indexOf(tag) === position).slice(0, 2);
   const hasThumbnail = Boolean(game.thumbnail);
   const galleryControl = Array.isArray(game.screenshots) && game.screenshots.length
@@ -111,16 +130,27 @@ function gameCard(game, index, localPlayCount = null) {
   const detailRoute = `/games/${encodeURIComponent(game.id)}`;
   return `
     <article class="game-card" style="animation-delay:${Math.min(index * 45, 225)}ms" data-game-id="${escapeHtml(game.id)}">
-      <a class="game-art" data-category="${escapeHtml(game.category)}" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}" aria-label="Play ${escapeHtml(game.title)}">
+      <a class="game-art" data-category="${escapeHtml(game.category)}" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}">
         ${hasThumbnail ? imageMarkup(game, 'game-image') : `<span class="art-index" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>`}
         ${localPlayCount !== null ? `<span class="trend-indicator">${localPlayCount} local plays</span>` : ''}
-        <span class="art-live"><i></i> READY TO PLAY</span><span class="art-category">${escapeHtml(game.category.toUpperCase())}</span>
+        <span class="art-live"><i></i> ${launch.status}</span><span class="art-category">${escapeHtml(game.category.toUpperCase())}</span>
       </a>
       <div class="game-card-copy">
         <div><div class="game-heading-line"><h3><a class="game-title-link" href="#${escapeHtml(detailRoute)}" data-route="${escapeHtml(detailRoute)}" aria-label="Details for ${escapeHtml(game.title)}">${escapeHtml(game.title)}</a></h3><span class="category-label">${escapeHtml(game.category.toUpperCase())}</span></div><p class="game-description">${escapeHtml(game.description)}</p></div>
-        <div class="game-card-foot"><div class="game-tags">${tags.map((tag) => `<span class="game-tag">#${escapeHtml(tag.toLowerCase())}</span>`).join('')}</div><div class="game-card-actions">${galleryControl}<a class="play-link" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}"><span aria-hidden="true">▶</span> PLAY</a></div></div>
+        <div class="game-card-foot"><div class="game-tags">${tags.map((tag) => `<span class="game-tag">#${escapeHtml(tag.toLowerCase())}</span>`).join('')}</div><div class="game-card-actions">${galleryControl}<a class="play-link" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}"><span aria-hidden="true">${launch.unavailable ? 'i' : '▶'}</span> ${launch.action}</a></div></div>
       </div>
     </article>`;
+}
+
+function gameLaunchState(game) {
+  const unavailable = game.acquisitionStatus === 'external-only';
+  return {
+    unavailable,
+    trackingAttribute: unavailable ? '' : `data-launch-id="${escapeHtml(game.id)}"`,
+    ariaLabel: `${unavailable ? 'View availability for' : 'Play'} ${escapeHtml(game.title)}`,
+    status: unavailable ? 'UNAVAILABLE' : 'READY TO PLAY',
+    action: unavailable ? 'INFO' : 'PLAY',
+  };
 }
 
 function checkRenderedCollection(expectedGames, container, label = 'collection') {
@@ -354,18 +384,20 @@ function renderTrendingPage() {
   const list = document.querySelector('#trending-page-grid');
   if (!list) return;
   const items = rankTrendingGames(games, readPlayCounts(), 6);
-  list.innerHTML = items.length ? items.map((game) => `
-    <article class="game-card">
-      <a class="game-art" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}" aria-label="Play ${escapeHtml(game.title)}">
+  list.innerHTML = items.length ? items.map((game) => {
+    const launch = gameLaunchState(game);
+    return `<article class="game-card">
+      <a class="game-art" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}">
         ${game.thumbnail ? imageMarkup(game, 'game-image') : `<span class="art-index">${escapeHtml(game.title.slice(0, 1).toUpperCase())}</span>`}
-        <span class="art-live"><i></i> POPULAR</span>
+        <span class="art-live"><i></i> ${launch.unavailable ? 'UNAVAILABLE' : 'POPULAR'}</span>
         <span class="art-category">${escapeHtml(game.category.toUpperCase())}</span>
       </a>
       <div class="game-card-copy">
         <div><div class="game-heading-line"><h3>${escapeHtml(game.title)}</h3><span class="category-label">${escapeHtml(game.category.toUpperCase())}</span></div><p class="game-description">${escapeHtml(game.description)}</p></div>
-        <div class="game-card-foot"><div class="game-tags"></div><a class="play-link" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}"><span aria-hidden="true">▶</span> PLAY</a></div>
+        <div class="game-card-foot"><div class="game-tags"></div><a class="play-link" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}"><span aria-hidden="true">${launch.unavailable ? 'i' : '▶'}</span> ${launch.action}</a></div>
       </div>
-    </article>`).join('') : '<p class="empty-mini-state" role="status">No games have recorded plays yet. Trending will appear after games are played.</p>';
+    </article>`;
+  }).join('') : '<p class="empty-mini-state" role="status">No games have recorded plays yet. Trending will appear after games are played.</p>';
 }
 
 function renderRecentlyAddedPage() {
@@ -374,18 +406,20 @@ function renderRecentlyAddedPage() {
   const items = games.filter((game) => gameAddedDate(game) > 0)
     .sort((first, second) => gameAddedDate(second) - gameAddedDate(first))
     .slice(0, 8);
-  list.innerHTML = items.length ? items.map((game) => `
-    <article class="game-card">
-      <a class="game-art" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}" aria-label="Play ${escapeHtml(game.title)}">
+  list.innerHTML = items.length ? items.map((game) => {
+    const launch = gameLaunchState(game);
+    return `<article class="game-card">
+      <a class="game-art" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}">
         ${game.thumbnail ? imageMarkup(game, 'game-image') : `<span class="art-index">${escapeHtml(game.title.slice(0, 1).toUpperCase())}</span>`}
-        <span class="art-live"><i></i> NEW</span>
+        <span class="art-live"><i></i> ${launch.unavailable ? 'UNAVAILABLE' : 'NEW'}</span>
         <span class="art-category">${escapeHtml(game.category.toUpperCase())}</span>
       </a>
       <div class="game-card-copy">
         <div><div class="game-heading-line"><h3>${escapeHtml(game.title)}</h3><span class="category-label">${escapeHtml(game.category.toUpperCase())}</span></div><p class="game-description">${escapeHtml(game.description)}</p></div>
-        <div class="game-card-foot"><div class="game-tags"><span class="game-tag">Added ${escapeHtml(new Date(gameAddedDate(game)).toLocaleDateString())}</span></div><a class="play-link" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}"><span aria-hidden="true">▶</span> PLAY</a></div>
+        <div class="game-card-foot"><div class="game-tags"><span class="game-tag">Added ${escapeHtml(new Date(gameAddedDate(game)).toLocaleDateString())}</span></div><a class="play-link" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}"><span aria-hidden="true">${launch.unavailable ? 'i' : '▶'}</span> ${launch.action}</a></div>
       </div>
-    </article>`).join('') : '<p class="empty-mini-state">No recently added games are available yet.</p>';
+    </article>`;
+  }).join('') : '<p class="empty-mini-state">No recently added games are available yet.</p>';
 }
 
 function renderRecent() {
@@ -397,12 +431,14 @@ function renderRecent() {
       <p class="empty-mini-state">No recently played games yet.</p>
       <button class="mini-action" type="button" data-route="/games">Browse Games</button>`;
   } else {
-    continueList.innerHTML = recent.map((game) => `
-      <a class="mini-game-item" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}">
+    continueList.innerHTML = recent.map((game) => {
+      const launch = gameLaunchState(game);
+      return `<a class="mini-game-item" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}">
         <span class="mini-thumb">${game.thumbnail ? imageMarkup(game, 'recent-image') : escapeHtml(game.title.slice(0, 1))}</span>
         <span class="mini-copy"><strong>${escapeHtml(game.title)}</strong><small>${escapeHtml(game.category)}</small></span>
-        <span class="mini-go" aria-hidden="true">↗</span>
-      </a>`).join('');
+        <span class="mini-go" aria-hidden="true">${launch.unavailable ? 'INFO' : '↗'}</span>
+      </a>`;
+    }).join('');
   }
 
 }
@@ -452,7 +488,8 @@ async function renderGameDetail(gameId, { focusHeading = false } = {}) {
   if (token !== detailRenderToken) return;
   const adapter = hubPersistence.getAdapter(game.id);
   const validSave = save?.integrity === 'valid';
-  const canContinue = validSave && Boolean(adapter?.restore);
+  const launch = gameLaunchState(game);
+  const canContinue = !launch.unavailable && validSave && Boolean(adapter?.restore);
   const favorite = hubPersistence.isFavorite(game.id);
   const screenshots = Array.isArray(game.screenshots) ? game.screenshots : [];
   const screenshotMarkup = screenshots.length
@@ -471,7 +508,7 @@ async function renderGameDetail(gameId, { focusHeading = false } = {}) {
         <h1 id="game-detail-heading">${escapeHtml(game.title)}</h1>
         <p class="game-detail-description">${escapeHtml(game.description)}</p>
         <div class="detail-actions">
-          <a class="button button-primary" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}"><span aria-hidden="true">▶</span> Play</a>
+          <a class="button button-primary" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}"><span aria-hidden="true">${launch.unavailable ? 'i' : '▶'}</span> ${launch.unavailable ? 'Availability' : 'Play'}</a>
           ${canContinue ? `<a class="button button-secondary" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}" data-continue-id="${escapeHtml(game.id)}">Continue</a>` : ''}
           <button class="button button-secondary favorite-detail-button${favorite ? ' is-favorite' : ''}" type="button" data-favorite-id="${escapeHtml(game.id)}" aria-pressed="${favorite}">${favorite ? '★ Favorited' : '☆ Favorite'}</button>
         </div>
@@ -487,10 +524,11 @@ async function renderGameDetail(gameId, { focusHeading = false } = {}) {
 }
 
 function gamePreviewRow(game, detail) {
-  return `<a class="home-game-row" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}" aria-label="Play ${escapeHtml(game.title)}">
+  const launch = gameLaunchState(game);
+  return `<a class="home-game-row" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}">
     <span class="home-game-thumb">${game.thumbnail ? imageMarkup(game, 'recent-image') : escapeHtml(game.title.slice(0, 1))}</span>
     <span class="home-game-copy"><b>${escapeHtml(game.title)}</b><span>${escapeHtml(detail)}</span></span>
-    <span class="home-game-action" aria-hidden="true">PLAY</span>
+    <span class="home-game-action" aria-hidden="true">${launch.action}</span>
   </a>`;
 }
 
@@ -507,16 +545,17 @@ function renderTrending() {
 
   if (trendingList) {
     trendingList.innerHTML = list.length
-      ? list.map((game) => `
-          <div class="trending-item">
+      ? list.map((game) => {
+          const launch = gameLaunchState(game);
+          return `<div class="trending-item">
             <span class="trending-thumb">${game.thumbnail ? imageMarkup(game, 'mini-trending-image') : escapeHtml(game.title.slice(0, 1))}</span>
             <div class="trending-copy">
               <strong>${escapeHtml(game.title)}</strong>
               <small>${escapeHtml(game.category)}</small>
             </div>
-            <a class="trending-play" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}">Play</a>
-          </div>
-        `).join('')
+            <a class="trending-play" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}">${launch.action}</a>
+          </div>`;
+        }).join('')
       : '<p class="empty-mini-state">No trending games right now.</p>';
   }
 }
@@ -534,12 +573,14 @@ function renderRecentlyAdded() {
     .sort((first, second) => gameAddedDate(second) - gameAddedDate(first))
     .slice(0, 3);
   if (!recentlyAddedList) return;
-  recentlyAddedList.innerHTML = recentGames.length ? recentGames.map((game) => `
-    <a class="recent-item" href="${escapeHtml(game.launch)}" data-launch-id="${escapeHtml(game.id)}">
+  recentlyAddedList.innerHTML = recentGames.length ? recentGames.map((game) => {
+    const launch = gameLaunchState(game);
+    return `<a class="recent-item" href="${escapeHtml(game.launch)}" ${launch.trackingAttribute} aria-label="${launch.ariaLabel}">
       <span class="recent-thumb">${game.thumbnail ? imageMarkup(game, 'recent-image') : escapeHtml(game.title.slice(0, 1))}</span>
       <span class="recent-copy"><b>${escapeHtml(game.title)}</b><span>${escapeHtml(game.category)} · Added ${escapeHtml(new Date(gameAddedDate(game)).toLocaleDateString())}</span></span>
-      <span class="recent-go" aria-hidden="true">↗</span>
-    </a>`).join('') : '<p class="empty-mini-state">No recent additions yet.</p>';
+      <span class="recent-go" aria-hidden="true">${launch.unavailable ? 'INFO' : '↗'}</span>
+    </a>`;
+  }).join('') : '<p class="empty-mini-state">No recent additions yet.</p>';
 }
 
 const roadmapStatusLabels = {
@@ -628,6 +669,7 @@ function applyRoute(pathname = currentRoute(), { focusHeading = false } = {}) {
     '/about': ['/about'],
     '/contact': ['/contact'],
     '/inquiries': ['/inquiries'],
+    '/account': ['/account'],
     '/admin': ['/admin'],
   };
 
@@ -644,6 +686,11 @@ function applyRoute(pathname = currentRoute(), { focusHeading = false } = {}) {
     if (isActive) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
+  const accountButton = document.querySelector('#account-open');
+  accountButton?.classList.toggle('is-active', safePath === '/account');
+  document.querySelector('#account-menu-panel').hidden = true;
+  accountButton?.setAttribute('aria-expanded', 'false');
+  if (safePath === '/account') void renderAccountPage(customerAuth.getSession());
 
   if (focusHeading && !detailGameId) focusPageHeading();
 
@@ -1074,7 +1121,7 @@ function feedbackDeviceInfo() {
 
   for (const key of [
     'deviceName', 'deviceType', 'manufacturer', 'model', 'operatingSystem', 'osVersion',
-    'firmwareVersion', 'assetTag', 'serialNumber', 'verificationStatus',
+    'firmwareVersion', 'verificationStatus',
   ]) {
     const control = document.querySelector(`[name="${key}"]`);
     const value = control.value.trim();
@@ -1154,6 +1201,351 @@ async function loadMyTickets() {
       </form>` : '<p class="ticket-closed-note">This ticket is closed to replies.</p>'}
     </article>`;
   }).join('');
+}
+
+function accountDisplayName(user) {
+  const metadata = user?.user_metadata || {};
+  const name = [metadata.display_name, metadata.full_name, metadata.name]
+    .find((candidate) => typeof candidate === 'string' && candidate.trim());
+  return name?.trim() || (typeof user?.email === 'string' ? user.email.split('@')[0] : 'Octo player');
+}
+
+function accountInitials(name) {
+  return String(name).trim().split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase() || 'O';
+}
+
+function formatAccountDate(value) {
+  const timestamp = Date.parse(value || '');
+  return Number.isFinite(timestamp) ? new Date(timestamp).toLocaleDateString() : 'Account creation date unavailable';
+}
+
+async function renderAccountPage(session = customerAuth.getSession()) {
+  const loading = document.querySelector('#account-page-loading');
+  const signedOut = document.querySelector('#account-page-signed-out');
+  const signedInPanel = document.querySelector('#account-page-session');
+  const serviceNote = document.querySelector('#account-service-note');
+  const gameList = document.querySelector('#account-connected-games');
+  const token = ++accountPageRenderGeneration;
+
+  if (!accountSessionResolved) {
+    loading.hidden = false;
+    signedOut.hidden = true;
+    signedInPanel.hidden = true;
+    return;
+  }
+  loading.hidden = true;
+
+  const user = session?.user;
+  const userId = session?.accessToken ? user?.id : null;
+  signedOut.hidden = Boolean(userId);
+  signedInPanel.hidden = !userId;
+  serviceNote.hidden = Boolean(octoConfigForAuth.supabaseUrl && octoConfigForAuth.anonKey);
+  if (!userId) return;
+
+  const displayName = accountDisplayName(user);
+  const avatar = accountInitials(displayName);
+  document.querySelector('#account-profile-avatar').textContent = avatar;
+  document.querySelector('#account-profile-name').textContent = displayName;
+  document.querySelector('#account-profile-email').textContent = user.email || 'Email address unavailable';
+  document.querySelector('#account-created-at').textContent = formatAccountDate(user.created_at);
+  document.querySelector('#account-profile-display-name').value = displayName;
+
+  const adapters = listCustomerGameAdapters();
+  gameList.innerHTML = adapters.length
+    ? adapters.map((adapter) => {
+      const game = byId.get(adapter.gameId);
+      const title = game?.title || adapter.gameId;
+      const launch = game?.launch;
+      const progress = cloudSaves
+        ? 'Checking saved progress…'
+        : 'Cloud saves are disabled in this build. Existing local game saves are unaffected.';
+      return `<article class="account-game-card" data-account-game="${escapeHtml(adapter.gameId)}">
+        <div><p class="account-game-kicker">OCTO ACCOUNT INTEGRATION</p><h3>${escapeHtml(title)}</h3>
+          <p class="account-game-progress" data-account-game-progress>${escapeHtml(progress)}</p></div>
+        ${launch ? `<a class="button button-secondary" href="${escapeHtml(launch)}">Open game <span aria-hidden="true">↗</span></a>` : ''}
+      </article>`;
+    }).join('')
+    : '<p class="account-empty-games">No games are connected to Octo Accounts yet.</p>';
+
+  if (!cloudSaves) return;
+  for (const adapter of adapters) {
+    const gameCard = [...gameList.querySelectorAll('[data-account-game]')]
+      .find((card) => card.dataset.accountGame === adapter.gameId);
+    const progressNode = gameCard?.querySelector('[data-account-game-progress]');
+    if (!progressNode) continue;
+    try {
+      const save = await cloudSaves.loadSave(adapter.gameId, adapter.slotId);
+      if (token !== accountPageRenderGeneration || customerAuth.getSession()?.user?.id !== userId) return;
+      const summary = adapter.summarize(save);
+      progressNode.textContent = !save
+        ? 'No cloud progress saved yet.'
+        : summary
+          ? `${summary.completedLevels} of ${summary.totalLevels} levels completed.`
+          : 'Saved progress is not available in a supported summary format.';
+    } catch (error) {
+      if (token !== accountPageRenderGeneration || customerAuth.getSession()?.user?.id !== userId) return;
+      progressNode.textContent = `Progress unavailable: ${error.message}`;
+    }
+  }
+}
+
+function bindAccountControls() {
+  const dialog = document.querySelector('#account-dialog');
+  const open = document.querySelector('#account-open');
+  const menu = document.querySelector('#account-menu-panel');
+  const close = document.querySelector('#account-close');
+  const form = document.querySelector('#account-form');
+  const signin = document.querySelector('#account-signin');
+  const signup = document.querySelector('#account-signup');
+  const signout = document.querySelector('#account-signout');
+  const menuSignout = document.querySelector('#account-menu-signout');
+  const pageSignout = document.querySelector('#account-page-signout');
+  const recover = document.querySelector('#account-recover');
+  const updatePassword = document.querySelector('#account-update-password');
+  const status = document.querySelector('#account-status');
+  const fields = document.querySelector('#account-auth-fields');
+  const sessionPanel = document.querySelector('#account-session');
+  const email = document.querySelector('#account-email');
+  const syncStatus = document.querySelector('#account-sync-status');
+  const modeSignin = document.querySelector('#account-mode-signin');
+  const modeSignup = document.querySelector('#account-mode-signup');
+  const modeSwitcher = document.querySelector('#account-auth-mode');
+  const emailField = document.querySelector('#account-email-field');
+  const displayNameField = document.querySelector('#account-display-name-field');
+  const displayNameInput = document.querySelector('#account-display-name-input');
+  const emailInput = document.querySelector('#account-email-input');
+  const passwordInput = document.querySelector('#account-password-input');
+  const authConfigured = Boolean(octoConfigForAuth.supabaseUrl && octoConfigForAuth.anonKey);
+  const busyButtons = [signin, signup, recover, updatePassword, modeSignin, modeSignup];
+  let isRecovering = false;
+
+  function setAuthMode(mode) {
+    form.dataset.mode = mode;
+    const registering = mode === 'signup';
+    displayNameField.hidden = !registering || isRecovering;
+    displayNameInput.required = registering;
+    emailInput.autocomplete = registering ? 'email' : 'username';
+    passwordInput.autocomplete = registering || isRecovering ? 'new-password' : 'current-password';
+    modeSwitcher.hidden = isRecovering;
+    emailField.hidden = isRecovering;
+    signin.hidden = registering || isRecovering;
+    signup.hidden = !registering || isRecovering;
+    recover.hidden = registering || isRecovering;
+    modeSignin.classList.toggle('is-active', !registering);
+    modeSignup.classList.toggle('is-active', registering);
+    modeSignin.setAttribute('aria-pressed', String(!registering));
+    modeSignup.setAttribute('aria-pressed', String(registering));
+  }
+
+  function showSignIn() {
+    setAuthMode('signin');
+    status.textContent = authConfigured ? '' : 'Customer authentication is not configured for this build.';
+    void renderSession(customerAuth.getSession());
+    dialog?.showModal();
+  }
+
+  function togglePassword(button, input) {
+    button.addEventListener('click', () => {
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      button.textContent = show ? 'Hide' : 'Show';
+      button.setAttribute('aria-label', `${show ? 'Hide' : 'Show'} password`);
+      button.setAttribute('aria-pressed', String(show));
+    });
+  }
+
+  async function renderSession(session) {
+    accountSessionResolved = true;
+    const signedIn = Boolean(session?.accessToken && session?.user?.id);
+    const recovering = session?.recovery === true;
+    isRecovering = recovering;
+    fields.hidden = signedIn && !recovering;
+    sessionPanel.hidden = !signedIn || recovering;
+    updatePassword.hidden = !recovering;
+    open.classList.toggle('account-is-signed-in', signedIn);
+    open.setAttribute('aria-label', signedIn ? 'Open your Octo account menu' : 'Sign in or create an Octo account');
+    document.querySelector('#account-label').textContent = signedIn ? 'Account' : 'Sign in';
+    const navAvatar = document.querySelector('#account-avatar');
+    navAvatar.hidden = !signedIn;
+    navAvatar.textContent = signedIn ? accountInitials(accountDisplayName(session.user)) : '';
+    if (!signedIn) {
+      menu.hidden = true;
+      open.setAttribute('aria-expanded', 'false');
+    }
+
+    if (signedIn) {
+      const displayName = accountDisplayName(session.user);
+      document.querySelector('#account-session-name').textContent = displayName;
+      document.querySelector('#account-session-avatar').textContent = accountInitials(displayName);
+      email.textContent = session.user.email || 'Signed-in Octo account';
+      if (session.offline) {
+        syncStatus.textContent = 'Authentication is temporarily unavailable. Your saved session and local game saves are retained.';
+      } else if (cloudSaves) {
+        try {
+          syncStatus.textContent = `Octo account active; ${await cloudSaves.pendingCount()} cloud save update(s) pending.`;
+        } catch (error) {
+          syncStatus.textContent = `Octo account active. Cloud-save status unavailable: ${error.message}`;
+        }
+      } else {
+        syncStatus.textContent = 'Octo account active. Cloud saves are disabled in this build.';
+      }
+    } else if (session?.offline) {
+      status.textContent = 'Authentication is temporarily unavailable; the saved account session was retained.';
+    }
+    await renderAccountPage(session);
+  }
+
+  async function signOut(statusNode = status) {
+    statusNode.textContent = 'Signing out…';
+    try {
+      await customerAuth.signOut();
+      await renderSession(null);
+      statusNode.textContent = 'Signed out of Octo Industries. Local game saves remain on this device.';
+      menu.hidden = true;
+      open.setAttribute('aria-expanded', 'false');
+    } catch (error) {
+      statusNode.textContent = error.message;
+    }
+  }
+
+  open?.addEventListener('click', () => {
+    if (customerAuth.getSession()?.user?.id) {
+      menu.hidden = !menu.hidden;
+      open.setAttribute('aria-expanded', String(!menu.hidden));
+    } else {
+      showSignIn();
+    }
+  });
+  close?.addEventListener('click', () => dialog?.close());
+  document.querySelector('#account-manage-link').addEventListener('click', () => dialog?.close());
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  document.addEventListener('click', (event) => {
+    if (!document.querySelector('#account-nav').contains(event.target)) {
+      menu.hidden = true;
+      open.setAttribute('aria-expanded', 'false');
+    }
+  });
+  form?.removeAttribute('method');
+  setAuthMode('signin');
+  modeSignin.addEventListener('click', () => setAuthMode('signin'));
+  modeSignup.addEventListener('click', () => setAuthMode('signup'));
+  togglePassword(document.querySelector('#account-password-toggle'), passwordInput);
+  togglePassword(document.querySelector('#account-new-password-toggle'), document.querySelector('#account-new-password'));
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    busyButtons.forEach((button) => { button.disabled = true; });
+    status.textContent = form.dataset.mode === 'signup' ? 'Creating your Octo account…' : 'Signing in…';
+    try {
+      const session = form.dataset.mode === 'signup'
+        ? await customerAuth.signUp(emailInput.value.trim(), passwordInput.value, { displayName: displayNameInput.value })
+        : await customerAuth.signIn(emailInput.value.trim(), passwordInput.value);
+      if (session?.accessToken) {
+        await renderSession(session);
+        status.textContent = form.dataset.mode === 'signup' ? 'Your Octo account is ready.' : 'Signed in to Octo Industries.';
+        if (cloudSaves) void cloudSaves.flush();
+      } else {
+        status.textContent = 'Check your email to confirm your Octo account before signing in.';
+      }
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      busyButtons.forEach((button) => { button.disabled = false; });
+    }
+  });
+  signout?.addEventListener('click', () => { void signOut(); });
+  menuSignout?.addEventListener('click', () => { void signOut(); });
+  pageSignout?.addEventListener('click', () => { void signOut(document.querySelector('#account-profile-status')); });
+  recover?.addEventListener('click', async () => {
+    if (!emailInput.reportValidity()) return;
+    recover.disabled = true;
+    status.textContent = 'Sending password recovery email…';
+    try {
+      await customerAuth.sendPasswordRecovery(emailInput.value.trim());
+      status.textContent = 'If the address belongs to an account, password recovery instructions will be sent.';
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      recover.disabled = false;
+    }
+  });
+  updatePassword?.addEventListener('click', async () => {
+    if (!passwordInput.reportValidity()) return;
+    updatePassword.disabled = true;
+    try {
+      await customerAuth.updatePassword(passwordInput.value);
+      passwordInput.value = '';
+      status.textContent = 'Password updated. Sign in again with your new password.';
+      await customerAuth.signOut();
+      await renderSession(null);
+      setAuthMode('signin');
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      updatePassword.disabled = false;
+    }
+  });
+
+  document.querySelector('#account-page-signin').addEventListener('click', showSignIn);
+  document.querySelector('#account-profile-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const profileForm = event.currentTarget;
+    if (!profileForm.reportValidity()) return;
+    const profileStatus = document.querySelector('#account-profile-status');
+    const saveButton = document.querySelector('#account-profile-save');
+    saveButton.disabled = true;
+    profileStatus.textContent = 'Saving profile…';
+    try {
+      await customerAuth.updateProfile({ displayName: document.querySelector('#account-profile-display-name').value });
+      profileStatus.textContent = 'Your Octo profile was updated.';
+    } catch (error) {
+      profileStatus.textContent = error.message;
+    } finally {
+      saveButton.disabled = false;
+    }
+  });
+  document.querySelector('#account-password-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const passwordForm = event.currentTarget;
+    if (!passwordForm.reportValidity()) return;
+    const passwordStatus = document.querySelector('#account-password-status');
+    const passwordSave = document.querySelector('#account-password-save');
+    const newPassword = document.querySelector('#account-new-password');
+    passwordSave.disabled = true;
+    passwordStatus.textContent = 'Updating password…';
+    try {
+      await customerAuth.updatePassword(newPassword.value);
+      newPassword.value = '';
+      passwordStatus.textContent = 'Password updated.';
+    } catch (error) {
+      passwordStatus.textContent = error.message;
+    } finally {
+      passwordSave.disabled = false;
+    }
+  });
+
+  if (!authConfigured) {
+    document.querySelector('#account-service-note').textContent = 'Account services are unavailable in this build. Existing local game progress remains available.';
+    status.textContent = 'Customer authentication is not configured for this build.';
+  }
+  customerAuth.onSessionChange((session) => { void renderSession(session); });
+  void customerAuth.recoverFromUrl()
+    .catch((error) => { status.textContent = error.message; })
+    .then(() => customerAuth.restore())
+    .then(renderSession)
+    .catch((error) => {
+      status.textContent = error.message;
+      accountSessionResolved = true;
+      void renderSession(customerAuth.getSession());
+    });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      menu.hidden = true;
+      open.setAttribute('aria-expanded', 'false');
+    }
+  });
 }
 
 function bindFeedbackForm() {
@@ -1386,6 +1778,7 @@ function drawAmbient() {
 function start() {
   const bootScreen = document.querySelector('#boot-screen');
   bindFeedbackForm();
+  bindAccountControls();
   requestAnimationFrame(() => bootScreen?.classList.add('is-ready'));
   window.setTimeout(() => bootScreen?.remove(), 550);
 

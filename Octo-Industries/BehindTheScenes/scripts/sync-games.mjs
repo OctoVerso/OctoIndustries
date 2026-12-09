@@ -272,7 +272,9 @@ const games = gamesToRegister.map(({ gameDirectory, manifest }) => {
   } = game;
   const registryMetadata = normalizeRegistryMetadata(game);
   const directThumbnail = thumbnailDirect ? resolveGameFile(gameDirectory, game.thumbnail || '') : '';
-  const banner = versionedAssetReference(relative(root, bannerPath).split(sep).map(encodeURIComponent).join('/'));
+  const banner = registryMetadata.acquisitionStatus === 'external-only'
+    ? versionedAssetReference('Octo-Industries/branding/fallback-banner.svg')
+    : versionedAssetReference(relative(root, bannerPath).split(sep).map(encodeURIComponent).join('/'));
   if (thumbnailDirect && !directThumbnail) {
     throw new Error(`Direct thumbnail does not exist for ${game.title}: ${game.thumbnail}`);
   }

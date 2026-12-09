@@ -1,6 +1,15 @@
 // Shared by Pages packaging and local previews; the repository itself is not a web root.
+const unavailableGameDirectories = new Set([
+  'Octo-Industries/Tiny-Fishing',
+  'Octo-Industries/Turball',
+]);
+
 export function isPublicPath(path) {
   const normalized = String(path).replaceAll('\\', '/');
+  for (const directory of unavailableGameDirectories) {
+    if (normalized === directory || normalized === `${directory}/`) return true;
+    if (normalized.startsWith(`${directory}/`)) return normalized === `${directory}/index.html`;
+  }
   const parts = normalized.split('/').filter(Boolean);
   if (parts.some((part) => part === '..' || part === '.' || (part.startsWith('.') && part !== '.nojekyll'))) return false;
   if (parts.some((part) => ['node_modules', '__pycache__', 'tests', 'test-results'].includes(part))) return false;

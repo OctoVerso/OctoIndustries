@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#231f20">
+  <title>BitLife - Life Simulator | Octo Industries</title>
+  <link rel="icon" href="icon.jpg">
+  <link rel="apple-touch-icon" href="icon.jpg">
+  <link rel="stylesheet" href="../branding/game-branding.css">
+  <link rel="stylesheet" href="../branding/game-loader.css">
+  <script defer src="../branding/game-branding.js"></script>
+  <script src="../branding/game-loader.js"></script>
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #231f20;
+    }
+    body {
+      display: grid;
+      place-items: center;
+    }
+    #gameContainer {
+      width: min(100vw, 60vh, 984px);
+      height: auto;
+      aspect-ratio: 3 / 5;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+  <script src="TemplateData/UnityProgress.js"></script>
+  <script src="Build/UnityLoader.js"></script>
+</head>
+<body>
+  <div id="gameContainer"></div>
+  <script>
+    const loader = OctoLoader.show({ artwork: "screenshots/01-gameplay.png", title: "BitLife" });
+    const unityInstance = UnityLoader.instantiate("gameContainer", "Build/BitLife.json", {
+      onProgress(game, progress) {
+        loader.progress(Math.round(progress * 100));
+        if (progress >= 1) loader.finish(4000);
+      }
+    });
+    setTimeout(() => loader.finish(4000), 30000);
+  </script>
+</body>
+</html>
