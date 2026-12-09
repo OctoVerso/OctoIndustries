@@ -71,7 +71,7 @@ test('the generated main registry includes every importable game folder with com
     assert.ok(['local-payload', 'local-wrapper', 'external-only', 'unverified'].includes(game.acquisitionStatus), `${game.title} has acquisition classification`);
     assert.ok(['local', 'external-required', 'unverified'].includes(game.runtimeStatus), `${game.title} has runtime classification`);
     assert.ok(['not-required', 'optional', 'required', 'unverified'].includes(game.networkDependency), `${game.title} has dependency classification`);
-    assert.ok(game.saveLevel === null || (Number.isInteger(game.saveLevel) && game.saveLevel >= 0 && game.saveLevel <= 3), `${game.title} has save level classification`);
+    assert.ok(game.saveLevel === null || (Number.isInteger(game.saveLevel) && game.saveLevel >= 0 && game.saveLevel <= 5), `${game.title} has save level classification`);
     assert.ok(['game-managed', 'hub-adapter', 'unsupported', 'unverified'].includes(game.saveStatus), `${game.title} has save classification`);
     assert.ok(['verified', 'partial', 'not-run', 'unverified'].includes(game.testStatus), `${game.title} has test classification`);
 

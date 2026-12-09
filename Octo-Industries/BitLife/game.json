@@ -1,0 +1,25 @@
+{
+  "id": "bitlife",
+  "addedAt": "2026-12-09T07:06:16.669Z",
+  "title": "BitLife - Life Simulator",
+  "description": "Make choices and guide a character through every stage of life.",
+  "version": "1.0",
+  "category": "Simulation",
+  "tags": ["simulation", "life", "choices", "text"],
+  "launch": "index.html",
+  "thumbnail": "icon.jpg",
+  "accent": "#231f20",
+  "bannerSource": "icon.jpg",
+  "bannerFit": "contain",
+  "saveLevel": 4,
+  "acquisitionStatus": "local-payload",
+  "runtimeStatus": "local",
+  "networkDependency": "not-required",
+  "saveStatus": "game-managed",
+  "testStatus": "partial",
+  "acquisitionEvidence": [
+    "Unity 2019.4.21f1 WebGL build downloaded from the supplied source host.",
+    "Build manifest and Unity data, framework, and WebAssembly files are stored locally."
+  ],
+  "sourceUrl": "https://bitlifeonline.bitbucket.io/"
+}

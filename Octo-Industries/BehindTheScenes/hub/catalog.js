@@ -180,6 +180,40 @@ window.OCTO_GAMES = Object.freeze([
     ]
   },
   {
+    "id": "bitlife",
+    "addedAt": "2026-12-09T07:06:16.669Z",
+    "title": "BitLife - Life Simulator",
+    "description": "Make choices and guide a character through every stage of life.",
+    "version": "1.0",
+    "category": "Simulation",
+    "tags": [
+      "simulation",
+      "life",
+      "choices",
+      "text"
+    ],
+    "launch": "/Octo-Industries/BitLife/index.html",
+    "thumbnail": "/Octo-Industries/BitLife/hub-banner.svg?v=0dd9ebc080c4299d",
+    "accent": "#231f20",
+    "saveLevel": 4,
+    "acquisitionStatus": "local-payload",
+    "runtimeStatus": "local",
+    "networkDependency": "not-required",
+    "saveStatus": "game-managed",
+    "testStatus": "partial",
+    "acquisitionEvidence": [
+      "Unity 2019.4.21f1 WebGL build downloaded from the supplied source host.",
+      "Build manifest and Unity data, framework, and WebAssembly files are stored locally."
+    ],
+    "sourceUrl": "https://bitlifeonline.bitbucket.io/",
+    "sourceFile": "Octo-Industries/BitLife/game.json",
+    "banner": "/Octo-Industries/BitLife/hub-banner.svg?v=0dd9ebc080c4299d",
+    "screenshots": [
+      "/Octo-Industries/BitLife/screenshots/01-gameplay.png?v=4928a65e970287f9"
+    ],
+    "featured": false
+  },
+  {
     "id": "block-blast",
     "addedAt": "2026-10-06T12:00:00.000Z",
     "title": "Block Blast",

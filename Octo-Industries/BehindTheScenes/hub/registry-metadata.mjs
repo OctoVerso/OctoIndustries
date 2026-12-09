@@ -11,7 +11,7 @@ function enumValue(value, choices, fallback = 'unverified') {
 }
 
 export function normalizeRegistryMetadata(game = {}) {
-  const saveLevel = Number.isInteger(game.saveLevel) && game.saveLevel >= 0 && game.saveLevel <= 3
+  const saveLevel = Number.isInteger(game.saveLevel) && game.saveLevel >= 0 && game.saveLevel <= 5
     ? game.saveLevel
     : null;
   return {
@@ -34,7 +34,7 @@ export function validateRegistryMetadata(game = {}) {
     if (game[field] !== undefined && game[field] !== null && !choices.includes(game[field])) errors.push(field);
   }
   if (game.saveLevel !== undefined && game.saveLevel !== null
-    && (!Number.isInteger(game.saveLevel) || game.saveLevel < 0 || game.saveLevel > 3)) {
+    && (!Number.isInteger(game.saveLevel) || game.saveLevel < 0 || game.saveLevel > 5)) {
     errors.push('saveLevel');
   }
   return { ok: errors.length === 0, errors, metadata: normalized };

@@ -132,7 +132,7 @@ async function loadCatalogSql() {
   const match = /^window\.OCTO_GAMES\s*=\s*Object\.freeze\(([\s\S]*)\);\s*$/.exec(source);
   if (!match) throw new Error('Could not parse the generated game catalog for local sample data.');
   const games = JSON.parse(match[1]);
-  if (games.length !== 36) throw new Error(`Expected 36 generated catalog entries; found ${games.length}.`);
+  if (games.length !== 37) throw new Error(`Expected 37 generated catalog entries; found ${games.length}.`);
   const values = games.map((game) => `(
     ${sqlText(game.id)},
     ${sqlText(game.title)},
@@ -438,7 +438,7 @@ async function startPreview() {
   if (checkPort(54323) && !containerExists(postgrestContainer)) throw new Error('Port 54323 is already in use by another process; refusing to bind the local PostgREST service.');
   await ensureInfrastructure(config);
   console.log('Local isolated database ready: Postgres 16 + PostgREST, bound to loopback only.');
-  console.log('Sample records: 36 catalog entries, feedback tickets, roadmap items, acquisition queue, jobs, and a pending proposal.');
+  console.log('Sample records: 37 catalog entries, feedback tickets, roadmap items, acquisition queue, jobs, and a pending proposal.');
   console.log('Use `npm run dev:preview:credentials` in another terminal for the local-only test password.');
   const env = {
     ...process.env,
