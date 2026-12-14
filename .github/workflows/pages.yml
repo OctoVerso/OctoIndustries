@@ -41,8 +41,12 @@ jobs:
         run: npm run pages:build
       - name: Verify published files
         run: node scripts/scan-secrets.mjs --artifact
+      - name: Prepare isolated PostgreSQL
+        run: npm run dev:preview:prepare
       - name: Run browser tests against built site
         run: npm run test:e2e
+        env:
+          OCTO_E2E_LOCAL_POSTGRES: '1'
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
