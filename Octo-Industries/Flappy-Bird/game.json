@@ -1,0 +1,26 @@
+{
+  "id": "flappy-bird",
+  "addedAt": "2026-12-13T18:32:53.251Z",
+  "title": "Flappy Bird",
+  "description": "Flap through gaps between pipes, avoid the ground, and chase a new high score in this classic arcade challenge.",
+  "version": "02131824",
+  "category": "Arcade",
+  "tags": ["arcade", "flappy", "bird", "casual", "high-score"],
+  "launch": "index.html",
+  "thumbnail": "icon.png",
+  "thumbnailDirect": true,
+  "accent": "#4ec0ca",
+  "bannerSource": "icon.png",
+  "bannerFit": "contain",
+  "saveLevel": 4,
+  "acquisitionStatus": "local-payload",
+  "runtimeStatus": "local",
+  "networkDependency": "not-required",
+  "saveStatus": "game-managed",
+  "testStatus": "partial",
+  "sourceUrl": "https://ubg742.github.io/flpybrd/index.html",
+  "acquisitionEvidence": [
+    "https://ubg742.github.io/flpybrd/index.html",
+    "https://ubg742.github.io/flpybrd/index.min.js?v=02131824"
+  ]
+}

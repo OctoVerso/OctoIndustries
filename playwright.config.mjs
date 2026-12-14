@@ -13,7 +13,7 @@ export default defineConfig({
   },
   projects: [
     ...(process.env.PLAYWRIGHT_ALL_BROWSERS ? [
-      { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+      { name: 'firefox', use: { ...devices['Desktop Firefox'], launchOptions: { headless: false } } },
       { name: 'webkit', use: { ...devices['Desktop Safari'] } },
       { name: 'ipad-mini-webkit', use: { ...devices['iPad Mini'], browserName: 'webkit', viewport: { width: 768, height: 1024 } } },
       { name: 'ipad-pro-webkit', use: { ...devices['iPad Pro 11'], browserName: 'webkit', viewport: { width: 1024, height: 768 } } },

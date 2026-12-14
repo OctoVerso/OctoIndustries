@@ -1851,10 +1851,11 @@ start();
 loadPublicCatalog().catch((error) => {
   console.error('[Octo Industries] Unable to load the public game catalog.', error);
   publicCatalogState = 'error';
-  games = [];
-  byId = new Map();
-  featuredGames = [];
-  slides = [];
+  games = generatedCatalog.map(normalizeGame);
+  byId = new Map(games.map((game) => [game.id, game]));
+  featuredGames = games.filter((game) => game.featured);
+  slides = featuredGames.length ? featuredGames : games;
+  slideIndex = 0;
   renderDashboardOverview();
   renderGameCollection();
   updateFeedbackGameOptions();

@@ -132,7 +132,9 @@ async function loadCatalogSql() {
   const match = /^window\.OCTO_GAMES\s*=\s*Object\.freeze\(([\s\S]*)\);\s*$/.exec(source);
   if (!match) throw new Error('Could not parse the generated game catalog for local sample data.');
   const games = JSON.parse(match[1]);
-  if (games.length !== 37) throw new Error(`Expected 37 generated catalog entries; found ${games.length}.`);
+  if (!Array.isArray(games) || games.length === 0) {
+    throw new Error('The generated game catalog is empty.');
+  }
   const values = games.map((game) => `(
     ${sqlText(game.id)},
     ${sqlText(game.title)},
@@ -493,8 +495,18 @@ async function startPreview() {
   });
 }
 
+async function preparePreview() {
+  const config = await readOrCreateConfig();
+  if (checkPort(54323) && !containerExists(postgrestContainer)) {
+    throw new Error('Port 54323 is already in use by another process; refusing to bind the local PostgREST service.');
+  }
+  await ensureInfrastructure(config);
+  console.log('Isolated local PostgreSQL and PostgREST are ready; preview migrations have been applied.');
+}
+
 const command = process.argv[2] || 'start';
 if (command === 'start') await startPreview();
+else if (command === 'prepare') await preparePreview();
 else if (command === 'credentials') await printCredentials();
 else if (command === 'reset') await resetPreview();
-else throw new Error('Supported commands are start, credentials, and reset.');
+else throw new Error('Supported commands are start, prepare, credentials, and reset.');

@@ -6,6 +6,7 @@
     "pages:build": "node scripts/build-pages-site.mjs",
     "codespace:clean": "node scripts/clean-codespace.mjs",
     "dev:preview": "node scripts/local-staging-preview.mjs start",
+    "dev:preview:prepare": "node scripts/local-staging-preview.mjs prepare",
     "dev:preview:credentials": "node scripts/local-staging-preview.mjs credentials",
     "dev:preview:reset": "node scripts/local-staging-preview.mjs reset",
     "test": "node --test \"supabase/functions/_shared/*.test.mjs\"",

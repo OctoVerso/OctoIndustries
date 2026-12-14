@@ -1,0 +1,26 @@
+{
+  "id": "grindcraft",
+  "addedAt": "2026-12-13T08:15:49.736Z",
+  "title": "GrindCraft",
+  "description": "Mine resources, craft tools and buildings, grow a village, and battle through the original GrindCraft campaign.",
+  "version": "741017",
+  "category": "Idle",
+  "tags": ["idle", "crafting", "minecraft", "clicker", "resources"],
+  "launch": "index.html",
+  "thumbnail": "artwork/grindcraft-logo-wide.png",
+  "thumbnailDirect": true,
+  "accent": "#897123",
+  "bannerSource": "artwork/grindcraft-logo-wide.png",
+  "bannerFit": "contain",
+  "saveLevel": 3,
+  "acquisitionStatus": "local-payload",
+  "runtimeStatus": "local",
+  "networkDependency": "not-required",
+  "saveStatus": "game-managed",
+  "testStatus": "partial",
+  "sourceUrl": "https://grindcraft.com/game_mobile/index.html",
+  "acquisitionEvidence": [
+    "https://grindcraft.com/game_mobile/index.html",
+    "https://grindcraft.com/game_mobile/GrindCraft.js"
+  ]
+}

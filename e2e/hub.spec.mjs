@@ -7,11 +7,14 @@ const catalogMatch = /^window\.OCTO_GAMES = Object\.freeze\(([\s\S]*)\);\s*$/.ex
 if (!catalogMatch) throw new Error('Generated catalog has an invalid format.');
 const generatedCatalog = JSON.parse(catalogMatch[1]);
 
+test.beforeEach(async ({ page }) => {
+  await page.route('**/functions/v1/catalog', (route) => route.fulfill({ json: generatedCatalog }));
+  await page.route('**/functions/v1/roadmap', (route) => route.fulfill({ json: [] }));
+});
+
 test('homepage loads with catalog content and no loading placeholders', async ({ page }) => {
   const consoleErrors = [];
   const failedRequests = [];
-  await page.route('**/functions/v1/catalog', (route) => route.fulfill({ json: generatedCatalog }));
-  await page.route('**/functions/v1/roadmap', (route) => route.fulfill({ json: [] }));
   page.on('console', (message) => {
     if (message.type() === 'error') consoleErrors.push(message.text());
   });
@@ -232,12 +235,12 @@ test('mocked B-Cubed sync requires guest import consent and suppresses restore f
 
   await page.goto('/Octo-Industries/B-Cubed/');
   await expect.poll(() => guestImportPrompted).toBe(true);
-  await page.waitForTimeout(500);
+  await expect(page.locator('#octo-cloud-save-status')).toContainText('Account save is isolated on this device.');
   expect(uploaded).toHaveLength(0);
 
   await completeBcubeLevel(page);
+  await expect(page.locator('#octo-cloud-save-status')).toContainText('synced');
   await expect.poll(() => uploaded.length).toBe(1);
-  await page.waitForTimeout(900);
   expect(uploaded).toHaveLength(1);
   expect(uploaded[0].times[0]).toBeGreaterThanOrEqual(0);
 
@@ -253,7 +256,7 @@ test('mocked B-Cubed sync requires guest import consent and suppresses restore f
   });
   await page.reload();
   await expect.poll(() => page.evaluate(() => window.OctoBCubedSave?.capture()?.[0])).toBe(uploaded[0].times[0]);
-  await page.waitForTimeout(900);
+  await expect(page.locator('#octo-cloud-save-status')).toContainText('Account save is isolated on this device.');
   expect(uploaded).toHaveLength(1);
 });
 
@@ -386,6 +389,7 @@ test('navigation and direct hash routes work', async ({ page }) => {
 
 test('game search, category filters, sorting, and clearing work', async ({ page }) => {
   await page.goto('/#games');
+  await expect(page.locator('#game-grid .game-card')).toHaveCount(generatedCatalog.length);
   const search = page.locator('#game-search');
   await search.fill('zzzz-no-such-game');
   await expect(page.locator('#empty-state')).toBeVisible();
@@ -393,30 +397,52 @@ test('game search, category filters, sorting, and clearing work', async ({ page 
   await expect(search).toHaveValue('');
 
   await page.locator('#filter-games').click();
-  const options = page.locator('#filter-category-options [data-category]');
-  if (await options.count()) await options.first().click();
+  const puzzleGames = generatedCatalog.filter((game) => game.category === 'Puzzle');
+  const puzzleOption = page.locator('#filter-category-options [data-category="Puzzle"]');
+  await expect(puzzleOption).toBeVisible();
+  await puzzleOption.click();
+  await expect(page.locator('#game-grid .game-card')).toHaveCount(puzzleGames.length);
   await page.locator('#game-sort').selectOption('title-desc');
-  await expect(page.locator('#game-grid')).not.toHaveAttribute('aria-busy', 'true');
+  const titles = await page.locator('#game-grid h3').allTextContents();
+  expect(titles).toEqual(puzzleGames.map((game) => game.title).sort((a, b) => b.localeCompare(a)));
+  await page.locator('#filter-games').click();
+  await page.locator('#filter-category-options [data-category="All"]').click();
+  await expect(page.locator('#game-grid .game-card')).toHaveCount(generatedCatalog.length);
 });
 
 test('play-count ranking updates consistently', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(() => localStorage.removeItem('octo-industries.play-counts'));
-  await page.goto('/#trending');
-  await expect(page.locator('#trending-page-grid')).toContainText('No games have recorded plays yet');
+  const firstGame = generatedCatalog.find((entry) => entry.acquisitionStatus !== 'external-only');
+  const mostPlayedGame = generatedCatalog.find((entry) =>
+    entry.acquisitionStatus !== 'external-only' && entry.id !== firstGame?.id);
+  expect(firstGame).toBeTruthy();
+  expect(mostPlayedGame).toBeTruthy();
+  const routedLaunches = new Set();
 
-  await page.evaluate(() => {
-    const game = window.OCTO_GAMES?.[0];
-    if (!game) return;
-    localStorage.setItem('octo-industries.play-counts', JSON.stringify({
-      [game.id]: { count: 8, lastPlayedAt: '2026-01-01T00:00:00Z' },
-    }));
-  });
-  await page.reload();
+  async function launchGame(game) {
+    await page.goto('/');
+    await expect(page.locator('#game-grid .game-card')).toHaveCount(generatedCatalog.length);
+    const play = page.locator(`#game-grid [data-launch-id="${game.id}"]`).first();
+    const launchUrl = await play.getAttribute('href');
+    expect(launchUrl).toBeTruthy();
+    if (!routedLaunches.has(launchUrl)) {
+      await page.route(launchUrl, (route) => route.fulfill({
+        contentType: 'text/html',
+        body: '<title>Game launch</title><h1>Game launch</h1>',
+      }));
+      routedLaunches.add(launchUrl);
+    }
+    await play.click();
+    await expect(page).toHaveURL(launchUrl);
+  }
+
+  await launchGame(firstGame);
+  await launchGame(mostPlayedGame);
+  await launchGame(mostPlayedGame);
   await page.goto('/#trending');
-  await expect(page.locator('#trending-page-grid .game-card').first()).toBeVisible();
-  const titles = await page.locator('#trending-page-grid .game-heading-line h3').allTextContents();
-  expect(titles[0]).toBeTruthy();
+  const rankedGames = page.locator('#trending-page-grid .game-card');
+  await expect(rankedGames).toHaveCount(2);
+  await expect(rankedGames.nth(0).locator('h3')).toHaveText(mostPlayedGame.title);
+  await expect(rankedGames.nth(1).locator('h3')).toHaveText(firstGame.title);
 });
 
 test('gallery control opens eligible screenshots and supports keyboard close', async ({ page }) => {

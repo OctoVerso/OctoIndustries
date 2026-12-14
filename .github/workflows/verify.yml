@@ -19,10 +19,17 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run security:scan
+      - name: Prepare isolated local PostgreSQL for verification
+        run: npm run dev:preview:prepare
       - run: npm run test:all
       - run: npm run pages:build
       - run: node scripts/scan-secrets.mjs --artifact
       - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:e2e
+      - name: Run E2E matrix with a virtual display
+        run: xvfb-run -a npm run test:e2e
         env:
           PLAYWRIGHT_ALL_BROWSERS: '1'
+          OCTO_E2E_LOCAL_POSTGRES: '1'
+      - name: Clean up isolated local PostgreSQL
+        if: always()
+        run: npm run dev:preview:reset

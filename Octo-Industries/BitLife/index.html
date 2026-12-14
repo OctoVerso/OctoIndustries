@@ -29,6 +29,24 @@
       aspect-ratio: 3 / 5;
     }
     canvas { display: block; width: 100%; height: 100%; }
+
+    @media (pointer: coarse) and (max-width: 767px) {
+      html,
+      body {
+        height: 100dvh;
+      }
+
+      #gameContainer {
+        width: 100vw;
+        height: 100dvh;
+        aspect-ratio: auto;
+      }
+
+      canvas {
+        width: 100% !important;
+        height: 100% !important;
+      }
+    }
   </style>
   <script src="TemplateData/UnityProgress.js"></script>
   <script src="Build/UnityLoader.js"></script>

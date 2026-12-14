@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Flappy Bird HTML5 | Octo Industries</title>
+  <link rel="icon" href="../branding/favicon.svg" type="image/svg+xml">
+  <style>
+    @font-face {
+      font-family: "Press Start 2P";
+      src: url("fonts/press-start-2p.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #000;
+    }
+
+    #screen canvas {
+      margin: 0 auto;
+    }
+
+    #github {
+      position: absolute;
+      bottom: 5px;
+      right: 5px;
+    }
+
+    #loading {
+      position: absolute;
+      width: 100%;
+      top: 50%;
+      color: #fff;
+      font-family: "Press Start 2P", "Verdana", sans-serif;
+      font-size: 24px;
+      text-align: center;
+    }
+  </style>
+
+    <link rel="stylesheet" href="../branding/game-branding.css">
+    <script defer src="../branding/game-branding.js"></script>
+  </head>
+<body>
+  <div id="loading">Loading...</div>
+  <div id="screen"></div>
+  <div id="github"></div>
+  <script src="index.min.js?v=02131824"></script>
+</body>
+</html>

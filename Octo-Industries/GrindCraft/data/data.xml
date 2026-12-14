@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
+<assets>
+ <scene name="MainScene_Landscape">
+    <asset regPoint="topleft" height="100" y="0" name="bcgLandscape" boxName="" type="MovieClip" index="0" position="absolute" width="100" x="0"/>
+    <asset value="Grind&#xD;" name="grindLabelLandscape" fontSize="25" position="absolute" type="TextField" textColor="ffffff" index="1" width="13.82" regPoint="center" align="center" height="6.7" y="-0.9" font="Minecraftia Regular" x="1.22" boxName=""/>
+    <asset value="Craft&#xD;" name="craftLabelLandscape" fontSize="25" position="absolute" type="TextField" textColor="ffffff" index="2" width="13.82" regPoint="center" align="center" height="6.7" y="-1.02" font="Minecraftia Regular" x="29.66" boxName=""/>
+    <asset value="Inventory&#xD;" name="inventoryLabelLandscape" fontSize="25" position="absolute" type="TextField" textColor="ffffff" index="3" width="27.84" regPoint="center" align="left" height="6.7" y="-1.02" font="Minecraftia Regular" x="63.78" boxName=""/>
+    <asset regPoint="topleft" height="94.02" y="5.24" name="craftBoxLandscape" boxName="" type="MovieClip" index="4" position="absolute" width="64.5" x="30.66"/>
+    <asset regPoint="topleft" height="3.88" y="0.81" name="settingsBttLandscape" boxName="" type="MovieClip" index="6" position="absolute" width="3" x="89.75"/>
+    <asset regPoint="topleft" height="3.88" y="0.81" name="fullScrnBttLandscape" boxName="" type="MovieClip" index="7" position="absolute" width="3" x="93.75"/>
+    <asset regPoint="topleft" height="3.88" y="0.81" name="pauseBttLandscape" boxName="" type="MovieClip" index="8" position="absolute" width="3" x="85.75"/>
+    <asset regPoint="topleft" height="13.73" y="62.26" name="achPanelLandscape_box" boxName="" type="MovieClip" index="9" position="absolute" width="28.75" x="1.22"/>
+    <asset value="Achievements&#xD;" name="achieveLabelLandscape" fontSize="25" position="relative" type="TextField" textColor="e0d225" index="0" width="100" regPoint="center" align="center" height="49.05" y="0" font="Minecraftia Regular" x="0" boxName="achPanelLandscape_box"/>
+    <asset regPoint="topleft" height="53.19" y="46.81" name="achBttLandscape" boxName="achPanelLandscape_box" type="GameItem" index="1" position="relative" width="88.68" x="4.89"/>
+    <asset regPoint="topleft" height="35.86" y="47.65" name="mapLandscape_box" boxName="" type="MovieClip" index="10" position="absolute" width="27.13" x="2.23"/>
+    <asset regPoint="topleft" height="10.81" y="1.22" name="mapBtt1Landscape" boxName="mapLandscape_box" type="MovieClip" index="1" position="relative" width="11.06" x="50.41"/>
+    <asset regPoint="topleft" height="10.81" y="1.22" name="mapBtt2Landscape" boxName="mapLandscape_box" type="MovieClip" index="2" position="relative" width="11.06" x="62.03"/>
+    <asset regPoint="topleft" height="10.81" y="1.22" name="mapBtt3Landscape" boxName="mapLandscape_box" type="MovieClip" index="3" position="relative" width="11.06" x="73.64"/>
+    <asset regPoint="topleft" height="10.81" y="1.22" name="mapBtt4Landscape" boxName="mapLandscape_box" type="MovieClip" index="4" position="relative" width="11.06" x="86.54"/>
+    <asset value="MAP&#xD;" name="mapTxtLandscape" fontSize="16" position="relative" type="TextField" textColor="0" index="5" width="35.48" regPoint="center" align="center" height="12.61" y="1.04" font="Minecraftia Regular" x="1.54" boxName="mapLandscape_box"/>
+    <asset regPoint="topleft" height="4.85" y="73.02" name="mapMarkerLandscape" boxName="" type="MovieClip" index="11" position="absolute" width="6.38" x="31.88"/>
+    <asset regPoint="topleft" height="9.37" y="46.85" name="itemHandle" boxName="" type="MovieClip" index="12" position="absolute" width="7.25" x="-10.85"/>
+    <asset regPoint="topleft" height="11.63" y="32.96" name="bigBlackBtt" boxName="" type="MovieClip" index="13" position="absolute" width="9" x="-11.8"/>
+    <asset regPoint="topleft" height="3.88" y="25.04" name="smallBtt" boxName="" type="MovieClip" index="14" position="absolute" width="3" x="-9.32"/>
+    <asset regPoint="topleft" height="9.37" y="6.11" name="boxStartLandscape" boxName="" type="MovieClip" index="15" position="absolute" width="7.25" x="31.37"/>
+    <asset regPoint="topleft" height="14.38" y="4.98" name="mainBigBttLandscape_box" boxName="" type="MovieClip" index="16" position="absolute" width="28" x="2.23"/>
+    <asset regPoint="topleft" height="100.45" y="0" name="bigBttBcgLandscape" boxName="mainBigBttLandscape_box" type="MovieClip" index="0" position="relative" width="100.38" x="0"/>
+    <asset regPoint="topleft" height="81.26" y="8.69" name="bigBttBlackLandscape" boxName="mainBigBttLandscape_box" type="MovieClip" index="1" position="relative" width="32.27" x="60.63"/>
+    <asset regPoint="topleft" height="90.29" y="3.56" name="bigBttImgLandscape" boxName="mainBigBttLandscape_box" type="MovieClip" index="2" position="relative" width="64.53" x="0.99"/>
+    <asset regPoint="topleft" height="54.18" y="27.09" name="grindIconLandscape" boxName="mainBigBttLandscape_box" type="MovieClip" index="3" position="relative" width="21.51" x="33.16"/>
+    <asset value="mine&#xD;" name="bigBttTxtLandscape" fontSize="12" position="relative" type="TextField" textColor="ffffff" index="4" width="43.92" regPoint="center" align="center" height="25.17" y="8.69" font="Minecraftia Regular" x="9.01" boxName="mainBigBttLandscape_box"/>
+    <asset regPoint="topleft" height="6.77" y="73.36" name="grindLoaderLandscape" boxName="mainBigBttLandscape_box" type="MovieClip" index="5" position="relative" width="26.89" x="63.39"/>
+    <asset regPoint="topleft" height="11.63" y="61.87" name="bigBlackLandscape_box" boxName="" type="MovieClip" index="17" position="absolute" width="9" x="-11.8"/>
+    <asset regPoint="topleft" height="66.67" y="16.67" name="grindBttIconLandscape" boxName="bigBlackLandscape_box" type="MovieClip" index="1" position="relative" width="66.67" x="16.67"/>
+    <asset value="obsidian&#xD;" name="bigBlackTxtLandscape" fontSize="12" position="relative" type="TextField" textColor="ffffff" index="2" width="95" regPoint="center" align="center" height="30.56" y="5" font="Minecraftia Regular" x="2.29" boxName="bigBlackLandscape_box"/>
+    <asset regPoint="topleft" height="3.88" y="0.81" name="pauseBttLandscape" boxName="" type="MovieClip" index="18" position="absolute" width="3" x="85.75"/>
+    <asset regPoint="topleft" height="9.37" y="77.22" name="itemHandleLandscape_box" boxName="" type="MovieClip" index="19" position="absolute" width="7.25" x="-10"/>
+    <asset regPoint="topleft" height="82.76" y="8.62" name="itemHandleIconLandscape" boxName="itemHandleLandscape_box" type="MovieClip" index="1" position="relative" width="82.76" x="8.62"/>
+    <asset value="20000&#xD;" name="itemHandleTxtLandscape" fontSize="10" position="relative" type="TextField" textColor="ffffff" index="2" width="81.64" regPoint="center" align="center" height="32.76" y="66.29" font="Minecraftia Regular" x="16.47" boxName="itemHandleLandscape_box"/>
+    <asset regPoint="topleft" height="9.37" y="6.11" name="boxStart1Landscape" boxName="" type="MovieClip" index="20" position="absolute" width="7.25" x="39.36"/>
+    <asset regPoint="topleft" height="3.39" y="13.14" name="panelBtt" boxName="" type="MovieClip" index="21" position="absolute" width="8.75" x="-11.1"/>
+    <asset regPoint="topleft" height="4.2" y="18.41" name="panelBttLandscape_box" boxName="" type="MovieClip" index="22" position="absolute" width="8.75" x="-10.85"/>
+    <asset value="resume&#xD;" name="panelBttTxtLandscape" fontSize="12" position="relative" type="TextField" textColor="0" index="1" width="85.21" regPoint="center" align="center" height="87.48" y="0" font="Minecraftia Regular" x="7.36" boxName="panelBttLandscape_box"/>
+    <asset value="delete game&#xD;" name="panelBttTxt1Landscape" fontSize="14" position="absolute" type="TextField" textColor="0" index="23" width="18.78" regPoint="center" align="center" height="4.04" y="23.68" font="Minecraftia Regular" x="0.26" boxName=""/>
+    <asset regPoint="topleft" height="7.27" y="88.38" name="achBtt1Landscape_box" boxName="" type="GameItem" index="24" position="absolute" width="25.5" x="-25.24"/>
+    <asset regPoint="topleft" height="100" y="0" name="achBttSkinLandscape" boxName="achBtt1Landscape_box" type="MovieClip" index="0" position="relative" width="100" x="0"/>
+    <asset value="Wooden tool&#xD;crafted&#xD;" name="achBttTxtLandscape" fontSize="12" position="relative" type="TextField" textColor="e0d224" index="1" width="59.07" regPoint="topleft" align="center" height="93.33" y="2.33" font="Minecraftia Regular" x="27.11" boxName="achBtt1Landscape_box"/>
+    <asset regPoint="center" height="53.33" y="49" name="achBttIconLandscape" boxName="achBtt1Landscape_box" type="MovieClip" index="2" position="relative" width="11.76" x="17.18"/>
+    <asset value="40,00&#xD;" name="popupTxtLandscape" fontSize="12" position="absolute" type="TextField" textColor="ffffff" index="25" width="5.74" regPoint="center" align="center" height="3.55" y="57.04" font="Minecraftia Regular" x="-10" boxName=""/>
+    <asset regPoint="topleft" height="4.2" y="6.58" name="tabBttSkin" boxName="" type="MovieClip" index="26" position="absolute" width="6" x="-9.8"/>
+    <asset regPoint="topleft" height="4.2" y="0.78" name="tabBtt" boxName="" type="MovieClip" index="27" position="absolute" width="6" x="-9.97"/>
+    <asset regPoint="topleft" height="20.19" y="39.1" name="samplePanelLandscape_box" boxName="" type="MovieClip" index="28" position="absolute" width="24.75" x="51.13"/>
+    <asset regPoint="topleft" height="97.91" y="0" name="panelBcgLandscape" boxName="samplePanelLandscape_box" type="MovieClip" index="0" position="relative" width="100" x="0"/>
+    <asset regPoint="topleft" height="46.55" y="18.66" name="panelHandleLandscape" boxName="samplePanelLandscape_box" type="MovieClip" index="1" position="relative" width="29.29" x="2.63"/>
+    <asset value="flying horse&#xD;" name="panelTxt1Landscape" fontSize="12" position="relative" type="TextField" textColor="ffffff" index="2" width="78.38" regPoint="topleft" align="left" height="17.66" y="0" font="Minecraftia Regular" x="2.32" boxName="samplePanelLandscape_box"/>
+    <asset value="Used to make hay bales.&#xD;" name="panelTxt2Landscape" fontSize="12" position="relative" type="TextField" textColor="ffffff" index="3" width="95.33" regPoint="topleft" align="left" height="33.71" y="66.29" font="Minecraftia Regular" x="2.32" boxName="samplePanelLandscape_box"/>
+    <asset regPoint="topleft" height="36.51" y="39.42" name="samplePanel1Landscape_box" boxName="" type="MovieClip" index="29" position="absolute" width="12.75" x="16.91"/>
+    <asset regPoint="topleft" height="100" y="0" name="panelBcg1Landscape" boxName="samplePanel1Landscape_box" type="MovieClip" index="0" position="relative" width="100" x="0"/>
+    <asset regPoint="topleft" height="11.95" y="1.7" name="panelHandle2Landscape" boxName="samplePanel1Landscape_box" type="MovieClip" index="1" position="relative" width="28.43" x="2.25"/>
+    <asset regPoint="topleft" height="11.95" y="1.7" name="panelHandle1Landscape" boxName="samplePanel1Landscape_box" type="MovieClip" index="2" position="relative" width="28.43" x="69.17"/>
+    <asset regPoint="topleft" height="10.18" y="2.65" name="panelArrowLandscape" boxName="samplePanel1Landscape_box" type="MovieClip" index="3" position="relative" width="32.35" x="33.33"/>
+    <asset regPoint="center" height="33.44" y="50" name="beatPanelLandscape_box" boxName="" type="MovieClip" index="30" position="absolute" width="37.38" x="50"/>
+    <asset value="test&#xD;" name="beatInfoTxtLandscape" fontSize="12" position="relative" type="TextField" textColor="4600e4" index="1" width="83.55" regPoint="center" align="center" height="39.25" y="-21.09" font="Minecraftia Regular" x="-41.77" boxName="beatPanelLandscape_box"/>
+    <asset regPoint="topleft" height="10.14" y="25.12" name="beatOkBttLandscape" boxName="beatPanelLandscape_box" type="MovieClip" index="2" position="relative" width="23.41" x="-11.71"/>
+    <asset regPoint="topleft" height="10.14" y="25.12" name="beatBtt1Landscape" boxName="beatPanelLandscape_box" type="MovieClip" index="3" position="relative" width="23.41" x="-28.43"/>
+    <asset regPoint="topleft" height="10.14" y="25.12" name="beatBtt2Landscape" boxName="beatPanelLandscape_box" type="MovieClip" index="4" position="relative" width="23.41" x="5.02"/>
+    <asset regPoint="topleft" height="24.56" y="42.33" name="tutorPanelLandscape_box" boxName="" type="GameItem" index="31" position="absolute" width="25.25" x="36.63"/>
+    <asset value="test&#xD;" name="tutorTxtLandscape" fontSize="12" position="relative" type="TextField" textColor="0" index="1" width="86.63" regPoint="center" align="center" height="14.47" y="42.76" font="Minecraftia Regular" x="6.68" boxName="tutorPanelLandscape_box"/>
+    <asset regPoint="topleft" height="13.82" y="77.6" name="tutorBttLandscape" boxName="tutorPanelLandscape_box" type="MovieClip" index="2" position="relative" width="34.65" x="56.19"/>
+    <asset regPoint="center" height="24.39" y="50" name="mainPanelLandscape_box" boxName="" type="MovieClip" index="32" position="absolute" width="25.25" x="50"/>
+    <asset regPoint="topleft" height="100" y="-50" name="mainPanelSkinLandscape" boxName="mainPanelLandscape_box" type="MovieClip" index="0" position="relative" width="100" x="-50"/>
+    <asset value="test&#xD;" name="mainPanelTxtLandscape" fontSize="12" position="relative" type="TextField" textColor="ffffff" index="1" width="86.63" regPoint="center" align="center" height="24.34" y="-12.19" font="Minecraftia Regular" x="-43.32" boxName="mainPanelLandscape_box"/>
+    <asset regPoint="topleft" height="13.91" y="26.16" name="panelBtt1Landscape" boxName="mainPanelLandscape_box" type="MovieClip" index="2" position="relative" width="34.65" x="-42.08"/>
+    <asset regPoint="topleft" height="13.91" y="26.16" name="panelBtt2Landscape" boxName="mainPanelLandscape_box" type="MovieClip" index="3" position="relative" width="34.65" x="7.43"/>
+    <asset regPoint="topleft" height="13.91" y="26.16" name="panelBtt3Landscape" boxName="mainPanelLandscape_box" type="MovieClip" index="4" position="relative" width="34.65" x="-17.33"/>
+    <asset regPoint="center" height="33.44" y="50" name="settingsPanelLandscape_box" boxName="" type="MovieClip" index="33" position="absolute" width="43.5" x="50.06"/>
+    <asset regPoint="topleft" height="100" y="-50.24" name="settingsPanelBcgLandscape" boxName="settingsPanelLandscape_box" type="MovieClip" index="0" position="relative" width="100.09" x="-50.04"/>
+    <asset regPoint="topleft" height="12.56" y="-47.63" name="tab1Landscape" boxName="settingsPanelLandscape_box" type="MovieClip" index="1" position="relative" width="13.81" x="-48.81"/>
+    <asset regPoint="topleft" height="12.56" y="-47.63" name="tab2Landscape" boxName="settingsPanelLandscape_box" type="MovieClip" index="2" position="relative" width="13.81" x="-35"/>
+    <asset regPoint="topleft" height="12.56" y="-47.63" name="tab3Landscape" boxName="settingsPanelLandscape_box" type="MovieClip" index="3" position="relative" width="13.81" x="-21.2"/>
+    <asset regPoint="topleft" height="12.56" y="-47.63" name="tab4Landscape" boxName="settingsPanelLandscape_box" type="MovieClip" index="4" position="relative" width="13.81" x="-7.39"/>
+    <asset regPoint="topleft" height="12.56" y="-47.63" name="tab5Landscape" boxName="settingsPanelLandscape_box" type="MovieClip" index="5" position="relative" width="13.81" x="6.41"/>
+    <asset regPoint="topleft" height="12.56" y="-47.63" name="tab6Landscape" boxName="settingsPanelLandscape_box" type="MovieClip" index="6" position="relative" width="13.81" x="20.22"/>
+    <asset regPoint="topleft" height="10.14" y="27.87" name="settOKBttLandscape" boxName="settingsPanelLandscape_box" type="MovieClip" index="7" position="relative" width="20.13" x="-10.07"/>
+    <asset regPoint="topleft" height="12.56" y="-47.63" name="tab7Landscape" boxName="settingsPanelLandscape_box" type="MovieClip" index="8" position="relative" width="13.81" x="34.02"/>
+    <asset value="test&#xD;" name="infoSettTxtLandscape" fontSize="12" position="relative" type="TextField" textColor="4600e4" index="9" width="71.84" regPoint="center" align="center" height="39.25" y="-21.09" font="Minecraftia Regular" x="-35.92" boxName="settingsPanelLandscape_box"/>
+    <asset value="SFX Volume&#xD;" name="settTxt1Landscape" fontSize="12" position="relative" type="TextField" textColor="4600e4" index="10" width="36.47" regPoint="center" align="left" height="10.92" y="-14.95" font="Minecraftia Regular" x="-37.52" boxName="settingsPanelLandscape_box"/>
+    <asset value="Music Volume&#xD;" name="settTxt2Landscape" fontSize="12" position="relative" type="TextField" textColor="4600e4" index="11" width="36.47" regPoint="center" align="left" height="10.92" y="1.71" font="Minecraftia Regular" x="-37.52" boxName="settingsPanelLandscape_box"/>
+    <asset regPoint="topleft" height="4.83" y="-10.7" name="settSlider1Landscape" boxName="settingsPanelLandscape_box" type="MovieClip" index="12" position="relative" width="46.02" x="-7.56"/>
+    <asset value="SFX Volume&#xD;" name="settTxt3Landscape" fontSize="12" position="relative" type="TextField" textColor="4600e4" index="13" width="36.47" regPoint="center" align="left" height="10.92" y="-7.71" font="Minecraftia Regular" x="-37.52" boxName="settingsPanelLandscape_box"/>
+    <asset regPoint="topleft" height="4.83" y="-3.45" name="settSlider2Landscape" boxName="settingsPanelLandscape_box" type="MovieClip" index="14" position="relative" width="46.02" x="-7.56"/>
+    <asset value="SFX Volume&#xD;" name="settTxt4Landscape" fontSize="12" position="relative" type="TextField" textColor="4600e4" index="15" width="36.47" regPoint="center" align="left" height="10.92" y="-12.66" font="Minecraftia Regular" x="-26.14" boxName="settingsPanelLandscape_box"/>
+    <asset regPoint="topleft" height="9.66" y="-11.45" name="cBox1Landscape" boxName="settingsPanelLandscape_box" type="MovieClip" index="16" position="relative" width="5.75" x="-34.27"/>
+    <asset regPoint="topleft" height="9.66" y="3.04" name="cBox2Landscape" boxName="settingsPanelLandscape_box" type="MovieClip" index="17" position="relative" width="5.75" x="-34.27"/>
+    <asset value="SFX Volume&#xD;" name="settTxt5Landscape" fontSize="12" position="relative" type="TextField" textColor="4600e4" index="18" width="36.47" regPoint="center" align="left" height="10.92" y="1.84" font="Minecraftia Regular" x="-26.14" boxName="settingsPanelLandscape_box"/>
+    <asset regPoint="topleft" height="10.14" y="-5.07" name="deleteGameBttLandscape" boxName="settingsPanelLandscape_box" type="MovieClip" index="19" position="relative" width="20.13" x="-10.07"/>
+    <asset regPoint="topleft" height="10.14" y="-14.28" name="linkBtt2Landscape" boxName="settingsPanelLandscape_box" type="MovieClip" index="20" position="relative" width="20.13" x="-10.07"/>
+    <asset regPoint="topleft" height="10.14" y="-28" name="linkBtt1Landscape" boxName="settingsPanelLandscape_box" type="MovieClip" index="21" position="relative" width="20.13" x="-10.07"/>
+    <asset regPoint="topleft" height="10.14" y="-0.56" name="linkBtt3Landscape" boxName="settingsPanelLandscape_box" type="MovieClip" index="22" position="relative" width="20.13" x="-10.07"/>
+    <asset regPoint="topleft" height="10.14" y="-12.92" name="updateGameLandscape" boxName="settingsPanelLandscape_box" type="MovieClip" index="23" position="relative" width="20.13" x="-10.07"/>
+    <asset regPoint="topleft" height="10.14" y="2.78" name="saveGameLandscape" boxName="settingsPanelLandscape_box" type="MovieClip" index="24" position="relative" width="20.13" x="-10.07"/>
+  </scene>
+	
+  <scene name="MainScene_Portrait">
+    <asset height="100.75" y="0" name="bcgPortrait" boxName="" type="MovieClip" regPoint="topleft" index="0" position="absolute" width="100.17" x="0"/>
+    <asset height="13.3" y="81.75" name="achPanelPortrait_box" boxName="" type="MovieClip" regPoint="topleft" index="1" position="absolute" width="57.67" x="11.32"/>
+    <asset height="100" y="0" name="achBcgSkinPortrait" boxName="achPanelPortrait_box" type="GameItem" regPoint="topleft" index="0" position="relative" width="100.04" x="0"/>
+    <asset height="26.24" y="38.76" name="achBttPortrait" boxName="achPanelPortrait_box" type="GameItem" regPoint="topleft" index="1" position="relative" width="44.82" x="2.57"/>
+    <asset height="26.24" y="38.76" name="achBtt1Portrait" boxName="achPanelPortrait_box" type="GameItem" regPoint="topleft" index="2" position="relative" width="44.82" x="50.28"/>
+    <asset value="Achievements&#xD;" name="achieveLabelPortrait" fontSize="25" position="relative" textColor="e0d225" index="3" width="66.52" x="16.6" align="center" height="29.43" y="0" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="achPanelPortrait_box"/>
+    <asset height="3.49" y="89.07" name="achBttPortrait_box" boxName="" type="MovieClip" regPoint="topleft" index="2" position="absolute" width="25.83" x="-26.94"/>
+    <asset height="101.37" y="0" name="achBttSkinPortrait" boxName="achBttPortrait_box" type="MovieClip" regPoint="topleft" index="0" position="relative" width="100" x="0"/>
+    <asset height="54.79" y="48.63" name="achBttIconPortrait" boxName="achBttPortrait_box" type="MovieClip" regPoint="center" index="1" position="relative" width="12.26" x="16.87"/>
+    <asset value="Wooden tool&#xD;crafted&#xD;" name="achBttTxtPortrait" fontSize="12" position="relative" textColor="e0d224" index="2" width="59.06" x="27.1" align="center" height="93.29" y="2.33" regPoint="topleft" type="TextField" font="Minecraftia Regular" boxName="achBttPortrait_box"/>
+    <asset height="13.3" y="81.75" name="mapBttPortrait" boxName="" type="GameItem" regPoint="topleft" index="3" position="absolute" width="19.33" x="69.81"/>
+    <asset height="4.06" y="95.75" name="settingsBttPortrait_box" boxName="" type="MovieClip" regPoint="topleft" index="4" position="absolute" width="77.67" x="11.29"/>
+    <asset height="97.67" y="0" name="settingsBttSkin" boxName="settingsBttPortrait_box" type="MovieClip" regPoint="topleft" index="0" position="relative" width="100.12" x="0"/>
+    <asset value="SETTINGS&#xD;" name="settingsTfPortrait" fontSize="25" position="relative" textColor="0" index="1" width="61.86" x="19.08" align="center" height="96.51" y="-2.33" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="settingsBttPortrait_box"/>
+    <asset height="8.4" y="2.91" name="mainBigBtt1Portrait_box" boxName="" type="MovieClip" regPoint="topleft" index="5" position="absolute" width="37.33" x="11.32"/>
+    <asset height="100.45" y="0" name="bigBttBcg" boxName="mainBigBtt1Portrait_box" type="MovieClip" regPoint="topleft" index="0" position="relative" width="100.38" x="0"/>
+    <asset height="81.26" y="8.69" name="bigBttBlackPortrait" boxName="mainBigBtt1Portrait_box" type="MovieClip" regPoint="topleft" index="1" position="relative" width="32.27" x="60.63"/>
+    <asset height="90.29" y="3.56" name="bigBttImgPortrait" boxName="mainBigBtt1Portrait_box" type="MovieClip" regPoint="topleft" index="2" position="relative" width="64.53" x="0.99"/>
+    <asset height="54.18" y="27.09" name="grindIconPortrait" boxName="mainBigBtt1Portrait_box" type="MovieClip" regPoint="topleft" index="3" position="relative" width="21.51" x="33.16"/>
+    <asset value="mine&#xD;" name="bigBttTxtPortrait" fontSize="12" position="relative" textColor="ffffff" index="4" width="43.92" x="9.01" align="center" height="25.17" y="8.69" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="mainBigBtt1Portrait_box"/>
+    <asset height="6.77" y="73.36" name="grindLoaderPortrait" boxName="mainBigBtt1Portrait_box" type="MovieClip" regPoint="topleft" index="5" position="relative" width="26.89" x="63.39"/>
+    <asset height="8.4" y="2.91" name="mainBigBtt2Portrait_box" boxName="" type="MovieClip" regPoint="topleft" index="6" position="absolute" width="37.33" x="51.83"/>
+    <asset height="100.45" y="0" name="bigBttBcg" boxName="mainBigBtt2Portrait_box" type="MovieClip" regPoint="topleft" index="0" position="relative" width="100.38" x="0"/>
+    <asset height="81.26" y="8.69" name="bigBttBlackPortrait" boxName="mainBigBtt2Portrait_box" type="MovieClip" regPoint="topleft" index="1" position="relative" width="32.27" x="60.63"/>
+    <asset height="90.29" y="3.56" name="bigBttImgPortrait" boxName="mainBigBtt2Portrait_box" type="MovieClip" regPoint="topleft" index="2" position="relative" width="64.53" x="0.99"/>
+    <asset height="54.18" y="27.09" name="grindIconPortrait" boxName="mainBigBtt2Portrait_box" type="MovieClip" regPoint="topleft" index="3" position="relative" width="21.51" x="33.16"/>
+    <asset value="mine&#xD;" name="bigBttTxtPortrait" fontSize="12" position="relative" textColor="ffffff" index="4" width="43.92" x="9.01" align="center" height="25.17" y="8.69" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="mainBigBtt2Portrait_box"/>
+    <asset height="6.77" y="73.36" name="grindLoaderPortrait" boxName="mainBigBtt2Portrait_box" type="MovieClip" regPoint="topleft" index="5" position="relative" width="26.89" x="63.39"/>
+    <asset height="8.4" y="12.23" name="mainBigBtt3Portrait_box" boxName="" type="MovieClip" regPoint="topleft" index="7" position="absolute" width="37.33" x="11.32"/>
+    <asset height="100.45" y="0" name="bigBttBcg" boxName="mainBigBtt3Portrait_box" type="MovieClip" regPoint="topleft" index="0" position="relative" width="100.38" x="0"/>
+    <asset height="81.26" y="8.69" name="bigBttBlackPortrait" boxName="mainBigBtt3Portrait_box" type="MovieClip" regPoint="topleft" index="1" position="relative" width="32.27" x="60.63"/>
+    <asset height="90.29" y="3.56" name="bigBttImgPortrait" boxName="mainBigBtt3Portrait_box" type="MovieClip" regPoint="topleft" index="2" position="relative" width="64.53" x="0.99"/>
+    <asset height="54.18" y="27.09" name="grindIconPortrait" boxName="mainBigBtt3Portrait_box" type="MovieClip" regPoint="topleft" index="3" position="relative" width="21.51" x="33.16"/>
+    <asset value="mine&#xD;" name="bigBttTxtPortrait" fontSize="12" position="relative" textColor="ffffff" index="4" width="43.92" x="9.01" align="center" height="25.17" y="8.69" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="mainBigBtt3Portrait_box"/>
+    <asset height="6.77" y="73.36" name="grindLoaderPortrait" boxName="mainBigBtt3Portrait_box" type="MovieClip" regPoint="topleft" index="5" position="relative" width="26.89" x="63.39"/>
+    <asset height="8.4" y="12.23" name="mainBigBtt4Portrait_box" boxName="" type="MovieClip" regPoint="topleft" index="8" position="absolute" width="37.33" x="51.83"/>
+    <asset height="100.45" y="0" name="bigBttBcg" boxName="mainBigBtt4Portrait_box" type="MovieClip" regPoint="topleft" index="0" position="relative" width="100.38" x="0"/>
+    <asset height="81.26" y="8.69" name="bigBttBlackPortrait" boxName="mainBigBtt4Portrait_box" type="MovieClip" regPoint="topleft" index="1" position="relative" width="32.27" x="60.63"/>
+    <asset height="90.29" y="3.56" name="bigBttImgPortrait" boxName="mainBigBtt4Portrait_box" type="MovieClip" regPoint="topleft" index="2" position="relative" width="64.53" x="0.99"/>
+    <asset height="54.18" y="27.09" name="grindIconPortrait" boxName="mainBigBtt4Portrait_box" type="MovieClip" regPoint="topleft" index="3" position="relative" width="21.51" x="33.16"/>
+    <asset value="mine&#xD;" name="bigBttTxtPortrait" fontSize="12" position="relative" textColor="ffffff" index="4" width="43.92" x="9.01" align="center" height="25.17" y="8.69" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="mainBigBtt4Portrait_box"/>
+    <asset height="6.77" y="73.36" name="grindLoaderPortrait" boxName="mainBigBtt4Portrait_box" type="MovieClip" regPoint="topleft" index="5" position="relative" width="26.89" x="63.39"/>
+    <asset height="8.4" y="2.91" name="mainBigBttPortrait_box" boxName="" type="MovieClip" regPoint="topleft" index="9" position="absolute" width="37.33" x="11.32"/>
+    <asset height="100.45" y="0" name="bigBttBcg" boxName="mainBigBttPortrait_box" type="MovieClip" regPoint="topleft" index="0" position="relative" width="100.38" x="0"/>
+    <asset height="81.26" y="8.69" name="bigBttBlackPortrait" boxName="mainBigBttPortrait_box" type="MovieClip" regPoint="topleft" index="1" position="relative" width="32.27" x="60.63"/>
+    <asset height="90.29" y="3.56" name="bigBttImgPortrait" boxName="mainBigBttPortrait_box" type="MovieClip" regPoint="topleft" index="2" position="relative" width="64.53" x="0.99"/>
+    <asset height="54.18" y="27.09" name="grindIconPortrait" boxName="mainBigBttPortrait_box" type="MovieClip" regPoint="topleft" index="3" position="relative" width="21.51" x="33.16"/>
+    <asset value="mine&#xD;" name="bigBttTxtPortrait" fontSize="12" position="relative" textColor="ffffff" index="4" width="43.92" x="9.01" align="center" height="25.17" y="8.69" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="mainBigBttPortrait_box"/>
+    <asset height="6.77" y="73.36" name="grindLoaderPortrait" boxName="mainBigBttPortrait_box" type="MovieClip" regPoint="topleft" index="5" position="relative" width="26.89" x="63.39"/>
+    <asset height="58.96" y="21.58" name="craftBoxPortrait" boxName="" type="MovieClip" regPoint="topleft" index="10" position="absolute" width="77.5" x="11.32"/>
+    <asset height="5.47" y="44.85" name="itemHandlePortrait" boxName="" type="MovieClip" regPoint="topleft" index="11" position="absolute" width="9.67" x="-16.96"/>
+    <asset height="6.79" y="36.74" name="bigBlackBttPortrait" boxName="" type="MovieClip" regPoint="topleft" index="12" position="absolute" width="12" x="-18.23"/>
+    <asset height="5.66" y="32.11" name="smallBttPortrait" boxName="" type="MovieClip" regPoint="topleft" index="13" position="absolute" width="10" x="-14.92"/>
+    <asset height="6.79" y="53.62" name="bigBlackPortrait_box" boxName="" type="MovieClip" regPoint="topleft" index="14" position="absolute" width="12" x="-18.23"/>
+    <asset height="66.67" y="16.67" name="grindBttIconPortrait" boxName="bigBlackPortrait_box" type="MovieClip" regPoint="topleft" index="1" position="relative" width="66.67" x="16.67"/>
+    <asset value="obsidian&#xD;" name="bigBlackTxtPortrait" fontSize="12" position="relative" textColor="ffffff" index="2" width="95" x="2.29" align="center" height="30.56" y="5" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="bigBlackPortrait_box"/>
+    <asset height="5.47" y="62.58" name="itemHandlePortrait_box" boxName="" type="MovieClip" regPoint="topleft" index="15" position="absolute" width="9.67" x="-15.82"/>
+    <asset height="82.76" y="8.62" name="itemHandleIconPortrait" boxName="itemHandlePortrait_box" type="MovieClip" regPoint="topleft" index="1" position="relative" width="82.76" x="8.62"/>
+    <asset value="20000&#xD;" name="itemHandleTxtPortrait" fontSize="10" position="relative" textColor="ffffff" index="2" width="81.64" x="16.47" align="center" height="32.76" y="66.29" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="itemHandlePortrait_box"/>
+    <asset height="1.98" y="25.17" name="panelBttPortrait" boxName="" type="MovieClip" regPoint="topleft" index="16" position="absolute" width="11.67" x="-17.29"/>
+    <asset height="2.45" y="28.24" name="panelBttLandscape_box" boxName="" type="MovieClip" regPoint="topleft" index="17" position="absolute" width="11.67" x="-16.96"/>
+    <asset value="resume&#xD;" name="panelBttTxtPortrait" fontSize="12" position="relative" textColor="0" index="1" width="85.21" x="7.36" align="center" height="87.48" y="0" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="panelBttLandscape_box"/>
+    <asset height="2.83" y="77.26" name="mapMarkerPortrait" boxName="" type="MovieClip" regPoint="topleft" index="18" position="absolute" width="8.5" x="-13.79"/>
+    <asset value="delete game&#xD;" name="panelBttTxt1Portrait" fontSize="14" position="absolute" textColor="0" index="19" width="25.04" x="-26.15" align="center" height="2.36" y="82.37" regPoint="center" type="TextField" font="Minecraftia Regular" boxName=""/>
+    <asset value="40,00&#xD;" name="popupTxtPortrait" fontSize="12" position="absolute" textColor="ffffff" index="20" width="7.65" x="-15.83" align="center" height="2.08" y="20.27" regPoint="center" type="TextField" font="Minecraftia Regular" boxName=""/>
+    <asset height="5.47" y="22.34" name="itemHandlePortrait" boxName="" type="MovieClip" regPoint="topleft" index="21" position="absolute" width="9.67" x="12.27"/>
+    <asset height="5.47" y="22.34" name="itemHandlePortrait" boxName="" type="MovieClip" regPoint="topleft" index="22" position="absolute" width="9.67" x="22.93"/>
+    <asset height="5.47" y="22.34" name="itemHandlePortrait" boxName="" type="MovieClip" regPoint="topleft" index="23" position="absolute" width="9.67" x="33.6"/>
+    <asset height="5.47" y="22.34" name="itemHandlePortrait" boxName="" type="MovieClip" regPoint="topleft" index="24" position="absolute" width="9.67" x="44.27"/>
+    <asset height="5.47" y="22.34" name="itemHandlePortrait" boxName="" type="MovieClip" regPoint="topleft" index="25" position="absolute" width="9.67" x="54.93"/>
+    <asset height="5.47" y="22.34" name="itemHandlePortrait" boxName="" type="MovieClip" regPoint="topleft" index="26" position="absolute" width="9.67" x="65.6"/>
+    <asset height="5.47" y="22.34" name="itemHandlePortrait" boxName="" type="MovieClip" regPoint="topleft" index="27" position="absolute" width="9.67" x="76.27"/>
+    <asset height="5.47" y="22.96" name="boxStartPortrait" boxName="" type="MovieClip" regPoint="topleft" index="28" position="absolute" width="9.67" x="12.55"/>
+    <asset height="5.47" y="22.96" name="boxStart1Portrait" boxName="" type="MovieClip" regPoint="topleft" index="29" position="absolute" width="9.67" x="23.21"/>
+    <asset height="11.79" y="43.53" name="samplePanelPortrait_box" boxName="" type="MovieClip" regPoint="topleft" index="30" position="absolute" width="33" x="31.36"/>
+    <asset height="97.91" y="0" name="panelBcgPortrait" boxName="samplePanelPortrait_box" type="MovieClip" regPoint="topleft" index="0" position="relative" width="100" x="0"/>
+    <asset height="46.55" y="18.66" name="panelHandlePortrait" boxName="samplePanelPortrait_box" type="MovieClip" regPoint="topleft" index="1" position="relative" width="29.29" x="2.63"/>
+    <asset value="flying horse&#xD;" name="panelTxt1Portrait" fontSize="12" position="relative" textColor="ffffff" index="2" width="78.38" x="2.32" align="left" height="17.66" y="0" regPoint="topleft" type="TextField" font="Minecraftia Regular" boxName="samplePanelPortrait_box"/>
+    <asset value="Used to make hay bales.&#xD;" name="panelTxt2Portrait" fontSize="12" position="relative" textColor="ffffff" index="3" width="95.33" x="2.32" align="left" height="33.71" y="66.29" regPoint="topleft" type="TextField" font="Minecraftia Regular" boxName="samplePanelPortrait_box"/>
+    <asset height="21.32" y="23.02" name="samplePanel1Portrait_box" boxName="" type="MovieClip" regPoint="topleft" index="31" position="absolute" width="17" x="22.54"/>
+    <asset height="100" y="0" name="panelBcg1Portrait" boxName="samplePanel1Portrait_box" type="MovieClip" regPoint="topleft" index="0" position="relative" width="100" x="0"/>
+    <asset height="11.95" y="1.7" name="panelHandle2Portrait" boxName="samplePanel1Portrait_box" type="MovieClip" regPoint="topleft" index="1" position="relative" width="28.43" x="2.25"/>
+    <asset height="11.95" y="1.7" name="panelHandle1Portrait" boxName="samplePanel1Portrait_box" type="MovieClip" regPoint="topleft" index="2" position="relative" width="28.43" x="69.17"/>
+    <asset height="10.18" y="2.65" name="panelArrowPortrait" boxName="samplePanel1Portrait_box" type="MovieClip" regPoint="topleft" index="3" position="relative" width="32.35" x="33.33"/>
+    <asset height="19.53" y="51.8" name="beatPanelPortrait_box" boxName="" type="MovieClip" regPoint="center" index="32" position="absolute" width="49.83" x="50.08"/>
+    <asset value="test&#xD;" name="beatInfoTxtPortrait" fontSize="12" position="relative" textColor="4600e4" index="1" width="83.55" x="-41.77" align="center" height="39.25" y="-21.09" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="beatPanelPortrait_box"/>
+    <asset height="10.14" y="25.12" name="beatOkBttPortrait" boxName="beatPanelPortrait_box" type="MovieClip" regPoint="topleft" index="2" position="relative" width="23.41" x="-11.71"/>
+    <asset height="10.14" y="25.12" name="beatBtt1Portrait" boxName="beatPanelPortrait_box" type="MovieClip" regPoint="topleft" index="3" position="relative" width="23.41" x="-28.43"/>
+    <asset height="10.14" y="25.12" name="beatBtt2Portrait" boxName="beatPanelPortrait_box" type="MovieClip" regPoint="topleft" index="4" position="relative" width="23.41" x="5.02"/>
+    <asset height="14.34" y="44.85" name="tutorPanelPortrait_box" boxName="" type="GameItem" regPoint="topleft" index="33" position="absolute" width="33.67" x="32.88"/>
+    <asset value="test&#xD;" name="tutorTxtPortrait" fontSize="12" position="relative" textColor="0" index="1" width="86.63" x="6.68" align="center" height="14.47" y="42.76" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="tutorPanelPortrait_box"/>
+    <asset height="13.82" y="77.6" name="tutorBttPortrait" boxName="tutorPanelPortrait_box" type="MovieClip" regPoint="topleft" index="2" position="relative" width="34.65" x="56.19"/>
+    <asset height="14.25" y="51.97" name="mainPanelPortrait_box" boxName="" type="MovieClip" regPoint="center" index="34" position="absolute" width="33.67" x="49.71"/>
+    <asset height="100" y="-50" name="mainPanelSkinPortrait" boxName="mainPanelPortrait_box" type="MovieClip" regPoint="topleft" index="0" position="relative" width="100" x="-50"/>
+    <asset value="test&#xD;" name="mainPanelTxtPortrait" fontSize="12" position="relative" textColor="ffffff" index="1" width="86.63" x="-43.32" align="center" height="24.34" y="-12.19" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="mainPanelPortrait_box"/>
+    <asset height="13.91" y="26.16" name="panelBtt1Portrait" boxName="mainPanelPortrait_box" type="MovieClip" regPoint="topleft" index="2" position="relative" width="34.65" x="-42.08"/>
+    <asset height="13.91" y="26.16" name="panelBtt2Portrait" boxName="mainPanelPortrait_box" type="MovieClip" regPoint="topleft" index="3" position="relative" width="34.65" x="7.43"/>
+    <asset height="13.91" y="26.16" name="panelBtt3Portrait" boxName="mainPanelPortrait_box" type="MovieClip" regPoint="topleft" index="4" position="relative" width="34.65" x="-17.33"/>
+    <asset height="22.74" y="49.52" name="settingsPanelPortrait_box" boxName="" type="MovieClip" regPoint="center" index="35" position="absolute" width="58" x="49.59"/>
+    <asset height="100.12" y="-49.85" name="settingsPanelBcgPortrait" boxName="settingsPanelPortrait_box" type="MovieClip" regPoint="topleft" index="0" position="relative" width="100.09" x="-50.04"/>
+    <asset height="8.72" y="23.97" name="settOKBttPortrait" boxName="settingsPanelPortrait_box" type="MovieClip" regPoint="topleft" index="1" position="relative" width="20.13" x="-10.07"/>
+    <asset height="10.8" y="-48.61" name="tab1Portrait" boxName="settingsPanelPortrait_box" type="MovieClip" regPoint="topleft" index="2" position="relative" width="13.81" x="-48.23"/>
+    <asset height="10.8" y="-48.61" name="tab2Portrait" boxName="settingsPanelPortrait_box" type="MovieClip" regPoint="topleft" index="3" position="relative" width="13.81" x="-34.43"/>
+    <asset height="10.8" y="-48.61" name="tab3Portrait" boxName="settingsPanelPortrait_box" type="MovieClip" regPoint="topleft" index="4" position="relative" width="13.81" x="-20.62"/>
+    <asset height="10.8" y="-48.61" name="tab4Portrait" boxName="settingsPanelPortrait_box" type="MovieClip" regPoint="topleft" index="5" position="relative" width="13.81" x="-6.82"/>
+    <asset height="10.8" y="-48.61" name="tab5Portrait" boxName="settingsPanelPortrait_box" type="MovieClip" regPoint="topleft" index="6" position="relative" width="13.81" x="6.99"/>
+    <asset height="10.8" y="-48.61" name="tab6Portrait" boxName="settingsPanelPortrait_box" type="MovieClip" regPoint="topleft" index="7" position="relative" width="13.81" x="20.79"/>
+    <asset height="10.8" y="-48.61" name="tab7Portrait" boxName="settingsPanelPortrait_box" type="MovieClip" regPoint="topleft" index="8" position="relative" width="13.81" x="34.44"/>
+    <asset value="test&#xD;" name="infoSettTxtPortrait" fontSize="12" position="relative" textColor="4600e4" index="9" width="71.84" x="-35.92" align="center" height="33.76" y="-18.13" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="settingsPanelPortrait_box"/>
+    <asset value="SFX Volume&#xD;" name="settTxt1Portrait" fontSize="12" position="relative" textColor="4600e4" index="10" width="36.47" x="-44.25" align="left" height="9.39" y="-12.86" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="settingsPanelPortrait_box"/>
+    <asset value="Music Volume&#xD;" name="settTxt2Portrait" fontSize="12" position="relative" textColor="4600e4" index="11" width="36.47" x="-44.25" align="left" height="9.39" y="1.47" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="settingsPanelPortrait_box"/>
+    <asset height="4.15" y="-9.2" name="settSlider1Portrait" boxName="settingsPanelPortrait_box" type="MovieClip" regPoint="topleft" index="12" position="relative" width="46.02" x="-3.83"/>
+    <asset value="SFX Volume&#xD;" name="settTxt3Portrait" fontSize="12" position="relative" textColor="4600e4" index="13" width="36.47" x="-37.52" align="left" height="9.39" y="-6.63" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="settingsPanelPortrait_box"/>
+    <asset height="4.15" y="-2.97" name="settSlider2Portrait" boxName="settingsPanelPortrait_box" type="MovieClip" regPoint="topleft" index="14" position="relative" width="46.02" x="-0.83"/>
+    <asset value="SFX Volume&#xD;" name="settTxt4Portrait" fontSize="12" position="relative" textColor="4600e4" index="15" width="67.87" x="-26.14" align="left" height="9.39" y="-16.29" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="settingsPanelPortrait_box"/>
+    <asset height="8.31" y="-15.25" name="cBox1Portrait" boxName="settingsPanelPortrait_box" type="MovieClip" regPoint="topleft" index="16" position="relative" width="5.75" x="-34.27"/>
+    <asset height="8.31" y="4.51" name="cBox2Portrait" boxName="settingsPanelPortrait_box" type="MovieClip" regPoint="topleft" index="17" position="relative" width="5.75" x="-34.27"/>
+    <asset value="SFX Volume&#xD;" name="settTxt5Portrait" fontSize="12" position="relative" textColor="4600e4" index="18" width="67.87" x="-26.14" align="left" height="9.39" y="3.47" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="settingsPanelPortrait_box"/>
+    <asset height="8.72" y="-4.36" name="deleteGameBttPortrait" boxName="settingsPanelPortrait_box" type="MovieClip" regPoint="topleft" index="19" position="relative" width="20.13" x="-10.07"/>
+    <asset height="8.72" y="-12.28" name="linkBtt2Portrait" boxName="settingsPanelPortrait_box" type="MovieClip" regPoint="topleft" index="20" position="relative" width="20.13" x="-10.07"/>
+    <asset height="8.72" y="-24.08" name="linkBtt1Portrait" boxName="settingsPanelPortrait_box" type="MovieClip" regPoint="topleft" index="21" position="relative" width="20.13" x="-10.07"/>
+    <asset height="8.72" y="-0.48" name="linkBtt3Portrait" boxName="settingsPanelPortrait_box" type="MovieClip" regPoint="topleft" index="22" position="relative" width="20.13" x="-10.07"/>
+    <asset height="8.72" y="-11.11" name="updateGamePortrait" boxName="settingsPanelPortrait_box" type="MovieClip" regPoint="topleft" index="23" position="relative" width="20.13" x="-10.07"/>
+    <asset height="8.72" y="2.39" name="saveGamePortrait" boxName="settingsPanelPortrait_box" type="MovieClip" regPoint="topleft" index="24" position="relative" width="20.13" x="-10.07"/>
+    <asset height="44.81" y="27.5" name="mapPortrait_box" boxName="" type="MovieClip" regPoint="topleft" index="36" position="absolute" width="77.33" x="11.13"/>
+    <asset height="12.65" y="1.03" name="mapBtt1Portrait" boxName="mapPortrait_box" type="MovieClip" regPoint="topleft" index="1" position="relative" width="12.94" x="43.9"/>
+    <asset height="12.65" y="1.03" name="mapBtt2Portrait" boxName="mapPortrait_box" type="MovieClip" regPoint="topleft" index="2" position="relative" width="12.94" x="58.05"/>
+    <asset height="12.65" y="1.03" name="mapBtt3Portrait" boxName="mapPortrait_box" type="MovieClip" regPoint="topleft" index="3" position="relative" width="12.94" x="72.2"/>
+    <asset height="12.65" y="1.03" name="mapBtt4Portrait" boxName="mapPortrait_box" type="MovieClip" regPoint="topleft" index="4" position="relative" width="12.94" x="86.36"/>
+    <asset value="MAP&#xD;" name="mapTxtPortrait" fontSize="16" position="relative" textColor="0" index="5" width="35.48" x="1.54" align="center" height="12.61" y="1.03" regPoint="center" type="TextField" font="Minecraftia Regular" boxName="mapPortrait_box"/>
+    <asset height="2.26" y="0.47" name="settingsBttPortrait" boxName="" type="MovieClip" regPoint="topleft" index="38" position="absolute" width="4" x="89.69"/>
+    <asset height="2.26" y="0.47" name="fullScrnBttPortrait" boxName="" type="MovieClip" regPoint="topleft" index="39" position="absolute" width="4" x="95.03"/>
+    <asset height="2.26" y="0.47" name="pauseBttPortrait" boxName="" type="MovieClip" regPoint="topleft" index="40" position="absolute" width="4" x="84.36"/>
+  </scene>
+<scene name="Debug">
+    <asset type="MovieClip" height="70.27" y="27.07" name="dbgPanel_box" boxName="" regPoint="topleft" index="0" position="absolute" width="80.5" x="18.44"/>
+    <asset type="MovieClip" height="4.83" y="33.39" name="loadBtt" boxName="dbgPanel_box" regPoint="topleft" index="1" position="relative" width="10.88" x="44.48"/>
+    <asset type="MovieClip" height="4.83" y="47.76" name="saveBtt" boxName="dbgPanel_box" regPoint="topleft" index="2" position="relative" width="10.88" x="44.48"/>
+    <asset type="MovieClip" height="4.83" y="61.55" name="dbgOKBtt" boxName="dbgPanel_box" regPoint="topleft" index="3" position="relative" width="10.88" x="44.48"/>
+    <asset value="DEBUG PANEL&#xD;" name="debugInfo" fontSize="18" boxName="dbgPanel_box" textColor="ffffff" index="4" width="50.7" x="23.62" align="center" height="23.57" regPoint="center" font="Arial" type="TextField" y="23.68" position="relative"/>
+    <asset type="MovieClip" height="4.83" y="51.22" name="dbgSetBtt" boxName="dbgPanel_box" regPoint="topleft" index="5" position="relative" width="10.88" x="53.38"/>
+    <asset value="&#xD;" name="dbgInputTxt" fontSize="18" boxName="dbgPanel_box" textColor="ffffff" index="6" width="31.7" x="18.8" align="center" height="8.58" regPoint="center" font="Arial" type="TextField" y="42.25" position="relative"/>
+    <asset value="&#xD;" name="dbgInputTxt1" fontSize="18" boxName="dbgPanel_box" textColor="ffffff" index="7" width="31.7" x="18.8" align="center" height="8.58" regPoint="center" font="Arial" type="TextField" y="56.05" position="relative"/>
+    <asset value="&#xD;" name="dbgInputTxt2" fontSize="18" boxName="dbgPanel_box" textColor="ffffff" index="8" width="31.7" x="18.8" align="center" height="8.58" regPoint="center" font="Arial" type="TextField" y="28.45" position="relative"/>
+    <asset value="&#xD;" name="inputTestTf" fontSize="16" boxName="dbgPanel_box" textColor="ff1212" index="9" width="47.46" x="1.38" align="center" height="7.86" regPoint="center" font="Arial" type="TextField" y="14.79" position="relative"/>
+    <asset value="&#xD;" name="outputTestTf" fontSize="16" boxName="dbgPanel_box" textColor="ff1212" index="10" width="47.46" x="1.38" align="center" height="41.52" regPoint="center" font="Arial" type="TextField" y="26.74" position="relative"/>
+    <asset type="MovieClip" height="6.67" y="15.43" name="stopAutoBtt" boxName="dbgPanel_box" regPoint="topleft" index="11" position="relative" width="11.96" x="52.4"/>
+    <asset type="MovieClip" height="6.67" y="24.26" name="cb0" boxName="dbgPanel_box" regPoint="topleft" index="12" position="relative" width="11.96" x="52.4"/>
+    <asset type="MovieClip" height="6.67" y="32.72" name="cb1" boxName="dbgPanel_box" regPoint="topleft" index="13" position="relative" width="11.96" x="52.4"/>
+    <asset type="MovieClip" height="6.67" y="66.56" name="testBtt" boxName="dbgPanel_box" regPoint="topleft" index="14" position="relative" width="11.96" x="58.96"/>
+    <asset type="MovieClip" height="6.67" y="41.37" name="cb2" boxName="dbgPanel_box" regPoint="topleft" index="15" position="relative" width="11.96" x="52.4"/>
+    <asset value="sasasas&#xD;" name="timeTestTf" fontSize="16" boxName="dbgPanel_box" textColor="ff1212" index="16" width="25.29" x="52.4" align="center" height="7.86" regPoint="center" font="Arial" type="TextField" y="56.59" position="relative"/>
+    <asset type="MovieClip" height="6.67" y="83.52" name="runPtBtt" boxName="dbgPanel_box" regPoint="topleft" index="17" position="relative" width="11.96" x="58.96"/>
+    <asset type="MovieClip" height="6.67" y="83.52" name="stopPtBtt" boxName="dbgPanel_box" regPoint="topleft" index="18" position="relative" width="11.96" x="74.5"/>
+    <asset type="MovieClip" height="2.3" y="87.95" name="ptcsSlider" boxName="dbgPanel_box" regPoint="topleft" index="19" position="relative" width="24.86" x="13.21"/>
+    <asset value="&#xD;" name="sliderInfoTf" fontSize="16" boxName="dbgPanel_box" textColor="ff1212" index="20" width="6.22" x="22.36" align="center" height="7.86" regPoint="topleft" font="Arial" type="TextField" y="75.66" position="relative"/>
+    <asset type="MovieClip" height="5.98" y="5.98" name="dbgTab1" boxName="dbgPanel_box" regPoint="topleft" index="21" position="relative" width="7.46" x="1.63"/>
+    <asset type="MovieClip" height="5.98" y="5.98" name="dbgTab2" boxName="dbgPanel_box" regPoint="topleft" index="22" position="relative" width="7.46" x="9.09"/>
+    <asset type="MovieClip" height="5.98" y="5.98" name="dbgTab3" boxName="dbgPanel_box" regPoint="topleft" index="23" position="relative" width="7.46" x="16.56"/>
+    <asset value="DEBUG PANEL&#xD;" name="debugLabel" fontSize="23" boxName="dbgPanel_box" textColor="ffffff" index="24" width="50.7" x="24.4" align="center" height="6.82" regPoint="center" font="Arial" type="TextField" y="5.44" position="relative"/>
+    <asset type="MovieClip" height="5.06" y="0" name="topDrag" boxName="dbgPanel_box" regPoint="topleft" index="25" position="relative" width="100.07" x="0"/>
+  </scene>
+
+ <scene name="Mobile_Tutor">
+    <asset boxName="" y="11.54" name="gifPos" type="MovieClip" height="53.68" regPoint="topleft" index="0" position="absolute" width="85" x="7.7"/>
+    <asset boxName="" y="86.98" name="dotBttPos" type="MovieClip" height="9.34" regPoint="topleft" index="1" position="absolute" width="61" x="19.73"/>
+    <asset value="HOW TO PLAY&#xD;" boxName="" name="tutorHeadline" fontSize="55" textColor="0" index="2" width="84.22" x="8.22" align="center" height="9.22" y="1.12" regPoint="center" type="TextField" font="Arial" position="absolute"/>
+    <asset value="sasasas30&#xD;&#xD;" boxName="" name="tutorContent" fontSize="30" textColor="0" index="3" width="86.66" x="6.76" align="center" height="6.89" y="66.41" regPoint="center" type="TextField" font="Arial" position="absolute"/>
+    <asset boxName="" y="7.34" name="clsTutorBtt" type="MovieClip" height="4.53" regPoint="center" index="4" position="absolute" width="8" x="92.7"/>
+    <asset boxName="" y="62.87" name="clsTutorBtt_box" type="MovieClip" height="4.53" regPoint="center" index="5" position="absolute" width="8" x="-14.36"/>
+    <asset value="X&#xD;" boxName="clsTutorBtt_box" name="clsBttTxt" fontSize="30" textColor="0" index="1" width="50.63" x="-25.32" align="center" height="79.11" y="-39.56" regPoint="topleft" type="TextField" font="Arial" position="relative"/>
+    <asset value="Click to continue&#xD;&#xD;" boxName="" name="tutorContinueTxt" fontSize="30" textColor="0" index="6" width="86.66" x="6.76" align="center" height="6.89" y="78.4" regPoint="center" type="TextField" font="Arial" position="absolute"/>
+  </scene>
+	
+  <scene name="TutorLandscape">
+    <asset boxName="" y="89.28" name="dotBttPosLandscape" type="MovieClip" height="15.99" regPoint="topleft" index="0" position="absolute" width="45.75" x="27.23"/>
+    <asset value="HOW TO PLAY&#xD;" boxName="" name="tutorHeadlineLandscape" fontSize="55" textColor="0" index="1" width="63.16" x="18.42" align="center" height="10.57" y="0" regPoint="center" type="TextField" font="Arial" position="absolute"/>
+    <asset value="sasasas30&#xD;" boxName="" name="tutorContentLandscape" fontSize="30" textColor="0" index="2" width="91.4" x="4.3" align="center" height="6.06" y="73.73" regPoint="center" type="TextField" font="Arial" position="absolute"/>
+    <asset boxName="" y="10.43" name="gifPosLandscape" type="MovieClip" height="61.55" regPoint="topleft" index="3" position="absolute" width="42.75" x="28.73"/>
+    <asset boxName="" y="7.79" name="clsTutorBttLandscape" type="MovieClip" height="7.75" regPoint="center" index="4" position="absolute" width="6" x="92.8"/>
+    <asset value="Click to continue&#xD;" boxName="" name="tutorContinueTxtLandscape" fontSize="30" textColor="0" index="5" width="64.99" x="18.42" align="center" height="6.06" y="82.21" regPoint="center" type="TextField" font="Arial" position="absolute"/>
+  </scene>
+	
+</assets>

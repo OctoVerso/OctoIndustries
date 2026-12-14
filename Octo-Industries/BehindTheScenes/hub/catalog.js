@@ -460,6 +460,39 @@ window.OCTO_GAMES = Object.freeze([
     "screenshots": []
   },
   {
+    "id": "flappy-bird",
+    "addedAt": "2026-12-13T18:32:53.251Z",
+    "title": "Flappy Bird",
+    "description": "Flap through gaps between pipes, avoid the ground, and chase a new high score in this classic arcade challenge.",
+    "version": "02131824",
+    "category": "Arcade",
+    "tags": [
+      "arcade",
+      "flappy",
+      "bird",
+      "casual",
+      "high-score"
+    ],
+    "launch": "/Octo-Industries/Flappy-Bird/index.html",
+    "thumbnail": "/Octo-Industries/Flappy-Bird/icon.png?v=4068dbd21c8568e9",
+    "accent": "#4ec0ca",
+    "saveLevel": 4,
+    "acquisitionStatus": "local-payload",
+    "runtimeStatus": "local",
+    "networkDependency": "not-required",
+    "saveStatus": "game-managed",
+    "testStatus": "partial",
+    "sourceUrl": "https://ubg742.github.io/flpybrd/index.html",
+    "acquisitionEvidence": [
+      "https://ubg742.github.io/flpybrd/index.html",
+      "https://ubg742.github.io/flpybrd/index.min.js?v=02131824"
+    ],
+    "sourceFile": "Octo-Industries/Flappy-Bird/game.json",
+    "banner": "/Octo-Industries/Flappy-Bird/hub-banner.svg?v=5bf6471448ed677e",
+    "screenshots": [],
+    "featured": false
+  },
+  {
     "id": "gta-3",
     "title": "Grand Theft Auto III",
     "description": "Explore Liberty City in the complete Grand Theft Auto III browser port.",
@@ -530,6 +563,39 @@ window.OCTO_GAMES = Object.freeze([
     "screenshots": [
       "/Octo-Industries/GTA-Vice-City/screenshots/01-gameplay.jpg?v=f39a876d5d4eb2d7"
     ]
+  },
+  {
+    "id": "grindcraft",
+    "addedAt": "2026-12-13T08:15:49.736Z",
+    "title": "GrindCraft",
+    "description": "Mine resources, craft tools and buildings, grow a village, and battle through the original GrindCraft campaign.",
+    "version": "741017",
+    "category": "Idle",
+    "tags": [
+      "idle",
+      "crafting",
+      "minecraft",
+      "clicker",
+      "resources"
+    ],
+    "launch": "/Octo-Industries/GrindCraft/index.html",
+    "thumbnail": "/Octo-Industries/GrindCraft/artwork/grindcraft-logo-wide.png?v=2055931e0cc881e4",
+    "accent": "#897123",
+    "saveLevel": 3,
+    "acquisitionStatus": "local-payload",
+    "runtimeStatus": "local",
+    "networkDependency": "not-required",
+    "saveStatus": "game-managed",
+    "testStatus": "partial",
+    "sourceUrl": "https://grindcraft.com/game_mobile/index.html",
+    "acquisitionEvidence": [
+      "https://grindcraft.com/game_mobile/index.html",
+      "https://grindcraft.com/game_mobile/GrindCraft.js"
+    ],
+    "sourceFile": "Octo-Industries/GrindCraft/game.json",
+    "banner": "/Octo-Industries/GrindCraft/hub-banner.svg?v=ca8142d0ab5e308f",
+    "screenshots": [],
+    "featured": false
   },
   {
     "id": "head-soccer",

@@ -13,6 +13,11 @@ test('B-Cubed build bridge restores and captures its live progression array', ()
   assert.equal(patched.includes(loader), false);
 });
 
+test('B-Cubed build bridge can be applied to an already-patched static build', () => {
+  const patched = addBCubedSaveBridge(`before${loader}after`);
+  assert.equal(addBCubedSaveBridge(patched), patched);
+});
+
 test('B-Cubed bridge fails closed when the native save loader changes', () => {
   assert.throws(() => addBCubedSaveBridge('unrecognized game runtime'), /Expected one B-Cubed native save loader/);
   assert.throws(() => addBCubedSaveBridge(`${loader}${loader}`), /found 2/);
