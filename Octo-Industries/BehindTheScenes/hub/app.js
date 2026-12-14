@@ -1851,7 +1851,8 @@ start();
 loadPublicCatalog().catch((error) => {
   console.error('[Octo Industries] Unable to load the public game catalog.', error);
   publicCatalogState = 'error';
-  games = generatedCatalog.map(normalizeGame);
+  // Never expose unverified publication records.
+  games = [];
   byId = new Map(games.map((game) => [game.id, game]));
   featuredGames = games.filter((game) => game.featured);
   slides = featuredGames.length ? featuredGames : games;
